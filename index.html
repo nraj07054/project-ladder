@@ -280,6 +280,7 @@ table.tr td{padding:6px 8px;border-top:1px solid var(--line);overflow-wrap:anywh
 table.tr tr.ok td{background:var(--ok)}table.tr tr.no td{background:var(--warn)}table.tr tr.first td{background:var(--bad)}table.tr tr.first td:first-child{box-shadow:inset 3px 0 #b3261e}
 table.tr tr.live td{background:var(--accs)}table.tr td.m{text-align:right;font-weight:700}
 .twist{border:1px dashed var(--soft);padding:12px 14px;font-size:13px}
+.chk{margin:0;font-size:12px;color:var(--acc-ink)}
 .hints .msg{border:1px dashed var(--soft);margin-top:6px}
 .win{position:relative;overflow:hidden;background:#141414;color:#fff;padding:34px 22px;text-align:center}
 .win h3{margin:6px 0;font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.1}
@@ -1241,10 +1242,35 @@ function checkConfig(item) {
   const strip = s => { s = s || {}; const m = s.main || {}; return { vars: (m.vars || []).map(v => ({ name: v.name })), tests: (m.tests || []).map(t => ({ expr: t.expr, inputs: t.inputs || [] })), cases: (m.cases || []).map(k => ({ inputs: k.inputs || [], vars: (k.vars || []).map(v => v.name) })) }; };
   return { loop: c.loop ? { var: c.loop.var, label: c.loop.label } : null, inputs: c.inputs || (item.task && item.task.inputs) || [], seed: 7, main: strip(c), twist: item.twist ? strip(item.twist.check) : {}, cleanup: c.cleanup || [] };
 }
+function describeCheck(chk) {
+  chk = chk || {};
+  const m = chk.main || {}, parts = [];
+  const code = s => "`" + s + "`";
+  const list = a => a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  if (chk.loop) parts.push("the value of " + code(chk.loop.var) + " after every trip round the loop");
+  const vars = (m.vars || []).map(v => v.name);
+  (m.cases || []).forEach(k => (k.vars || []).forEach(v => { if (vars.indexOf(v.name) < 0) vars.push(v.name); }));
+  if (vars.length) parts.push((vars.length === 1 ? "the variable " : "the variables ") + list(vars.map(code)));
+  const fns = [], names = [];
+  const BUILT = ["len", "all", "sorted", "round", "int", "str", "in", "and", "or", "not", "for", "if", "else", "True", "False", "None", "b", "i"];
+  (m.tests || []).forEach(x => {
+    const e = x.expr.replace(/(["'])(?:\\.|(?!\1).)*\1/g, "");
+    (e.match(/\b[A-Za-z_]\w*(?=\s*\()/g) || []).forEach(f => { if (BUILT.indexOf(f) < 0 && fns.indexOf(f) < 0) fns.push(f); });
+    (e.match(/\b[A-Za-z_]\w*\b(?!\s*\()/g) || []).forEach(w => { if (BUILT.indexOf(w) < 0 && fns.indexOf(w) < 0 && names.indexOf(w) < 0 && !/^\d/.test(w)) names.push(w); });
+  });
+  names.forEach(n => { if (vars.indexOf(n) >= 0) names.splice(names.indexOf(n), 1); });
+  if (fns.length) parts.push((fns.length === 1 ? "your function " : "your functions ") + list(fns.map(f => code(f + "()"))));
+  if (names.length) parts.push((names.length === 1 ? "the variable " : "the variables ") + list(names.map(code)));
+  const prints = (chk.output || []).length || (m.cases || []).some(k => (k.output || []).length) || (m.tests || []).some(x => (x.output || []).length);
+  if (prints) parts.push("what your code prints");
+  const typed = (m.cases || []).length ? " It also re-runs your code with other things typed in." : "";
+  if (!parts.length) return "";
+  return "Checked: " + list(parts) + "." + (prints || fns.length ? "" : " Printing is optional.") + typed;
+}
 const DRILL_LABEL = { bug: "FIX THE BUG", write: "WRITE IT YOURSELF", blank: "FROM A BLANK FILE" };
 const drillItem = d => ({ check: d.check });
 
-if (typeof module !== "undefined") module.exports = { SKILLS, THEMES, REVIEWS, grade, checkConfig, pyRepr, MISSING, drillItem, DRILL_LABEL };
+if (typeof module !== "undefined") module.exports = { describeCheck, SKILLS, THEMES, REVIEWS, grade, checkConfig, pyRepr, MISSING, drillItem, DRILL_LABEL };
 
 </script>
 <script>
@@ -1640,7 +1666,7 @@ function codeStage(el) {
   const code = t.code != null ? t.code : st.task.starter;
   const hints = t.hints || 0, loop = !!st.check.loop, inputs = st.check.inputs || st.task.inputs;
   const board = st.board || {};
-  el.innerHTML = `<p class="task"><b style="font-weight:500">Your task:</b> ${esc(st.task.text)}</p>${planHTML(st, t)}
+  el.innerHTML = `<p class="task"><b style="font-weight:500">Your task:</b> ${esc(st.task.text)}</p><p class="chk" style="margin:-6px 0 12px">${esc(describeCheck(st.check))}</p>${planHTML(st, t)}
   <div class="split">
     <div class="stack">
       ${inputs && inputs.length ? `<div class="feed"><span class="lbl">THE USER WILL TYPE (one line per input())</span><br>${inputs.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : ""}
@@ -1648,7 +1674,7 @@ function codeStage(el) {
       <div class="ed"><div class="gut" id="gut"></div><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code editor" placeholder="${st.task.capstone ? "# Start with your plan as comments…" : ""}">${esc(code)}</textarea></div></div>
       <div class="row"><button class="btn acc" type="button" id="run">▶ Run my code</button><button class="btn" type="button" id="hint">${hints >= 2 ? "Show answer (1 star)" : "Hint " + (hints + 1) + "/2 (−1 star)"}</button><button class="btn" type="button" id="resetc">Reset code</button></div>
       <div class="hints">${st.task.hints.slice(0, hints).map((h, i) => `<div class="msg">Hint ${i + 1}: ${esc(h)}</div>`).join("")}</div>
-      <details class="twist tw"><summary><span class="lbl">BONUS TWIST · +20 XP</span> ${t.twist ? "✓ done" : ""}</summary><p style="margin:8px 0">${esc(st.twist.text)}</p><p style="margin:0;color:var(--soft)">Add it to the same code, then press Run. One Run checks the task and the twist together.</p></details>
+      <details class="twist tw"><summary><span class="lbl">BONUS TWIST · +20 XP</span> ${t.twist ? "✓ done" : ""}</summary><p style="margin:8px 0">${esc(st.twist.text)}</p><p class="chk">${esc(describeCheck(st.twist.check))}</p><p style="margin:6px 0 0;color:var(--soft)">Add it to the same code, then press Run. One Run checks the task and the twist together.</p></details>
     </div>
     <div class="stack" id="res">
       ${loop ? scene().html(true) + `<div class="board"><div><small>${esc(st.check.loop.var.toUpperCase())}</small><b id="bv">0</b></div><div><small>TRIP</small><b id="bn">0/${st.check.loop.expect.length}</b></div><div><small>${esc(st.check.loop.label.toUpperCase())}</small><b id="bl">-</b></div><div><small>${board.target ? "TARGET" : "SHOULD END AT"}</small><b>${board.target || st.check.loop.expect[st.check.loop.expect.length - 1]}</b></div></div>` : ""}
@@ -1800,7 +1826,7 @@ function renderPractice() {
   const s = SKILLS[cur], k = sk(cur), box = $("practice"); if (!box) return;
   k.drills = k.drills || {}; k.dcode = k.dcode || {};
   box.innerHTML = s.drills.map((d, i) => `<div class="drill${k.drills[i] ? " ok" : ""}"><div class="row" style="justify-content:space-between"><span class="lbl">DRILL ${i + 1} · ${DRILL_LABEL[d.kind]}${k.drills[i] ? " · DONE ✓" : " · +10 XP"}</span>${DOPEN === i ? "" : `<button class="btn" type="button" data-dopen="${i}">${k.drills[i] ? "Try again" : "Try it"}</button>`}</div>
-    <p style="margin:8px 0 0;font-size:14px">${esc(d.text)}</p>
+    <p style="margin:8px 0 0;font-size:14px">${esc(d.text)}</p><p class="chk" style="margin-top:4px">${esc(describeCheck(d.check))}</p>
     ${DOPEN === i ? `${d.check.inputs ? `<div class="feed" style="margin-top:10px"><span class="lbl">THE USER WILL TYPE</span><br>${d.check.inputs.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : ""}<div class="ed" style="margin-top:10px"><textarea id="ded" spellcheck="false" autocapitalize="off" aria-label="Drill code editor">${esc(k.dcode[i] != null ? k.dcode[i] : d.starter)}</textarea></div>
       <div class="row" style="margin-top:10px"><button class="btn acc" type="button" id="drun">▶ Run</button><button class="btn" type="button" id="dans">Show answer (no XP)</button><button class="btn" type="button" id="dclose">Close</button></div><div class="res" id="dres"></div>` : ""}</div>`).join("");
   box.querySelectorAll("[data-dopen]").forEach(b => b.onclick = () => { DOPEN = +b.dataset.dopen; renderPractice(); $("ded").focus(); });
