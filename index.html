@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Ladder: Learn Python</title>
+<meta name="claude:search" content="A free, game-like Python course for beginners. Pick a story (a cricket scoreboard or a quiz game) and learn 12 core Python skills, each shown as an animation beside the code, then plan, write and run real Python in the browser with a trace that shows where it went wrong. Monospace, striped, lavender look with XP, stars, streaks, drills and trophies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly coach, plain words, playful rewards
+   IDEA: a ladder of Python skills, each told as a moment in a story you pick (cricket match or quiz show)
+   PICTURE: a pixel scene that plays the code, beside the code itself
+   COLOUR and TYPE: stone stripes, ink black, one lavender accent; JetBrains Mono throughout (the user's chosen look)
+   LAYOUT: intro with story picker, then skill map on the left and one lesson card on the right */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f2,#141414);--stripe:light-dark(#e7e7e7,#1b1b1b);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#141414,#ededed);--soft:light-dark(#4a4a4a,#b9b9b9);--line:light-dark(#d9d9d9,#333);--chip:light-dark(#ececec,#2a2a2a);--acc:#b9b9f2;--accs:light-dark(#e7e7fc,#2c2c4a);--acc-ink:light-dark(#3d3da8,#c9c9ff);--ok:light-dark(#e3f4e8,#173322);--okink:light-dark(#1e5a2e,#8fe0a6);--warn:light-dark(#fbefd9,#3a2c10);--warnink:light-dark(#6e4508,#f2c57a);--bad:light-dark(#fbe3df,#3d1814);--badink:light-dark(#8a1c14,#ffaaa0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace;background:repeating-linear-gradient(135deg,var(--bg) 0 14px,var(--stripe) 14px 15px);overflow-x:clip;min-height:100vh}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc-ink);outline-offset:2px}
+.btn{min-height:44px;padding:9px 16px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.btn.dark{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btn.acc{background:var(--acc);color:#141414;border-color:#8c8de0}
+.btn:disabled{opacity:.5;cursor:default}
+.chip{display:inline-block;font-size:12px;padding:3px 8px;background:var(--chip)}
+.lbl{font-size:11px;font-weight:500;color:var(--soft);letter-spacing:.04em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stack{display:flex;flex-direction:column;gap:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-block:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-right:auto}
+.stat{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 12px;border:1px solid var(--line);background:var(--card);min-height:40px}
+.stat.xp{background:var(--acc);color:#141414;border-color:#8c8de0}
+.lvl{width:46px;height:6px;background:#fff;border:1px solid #141414}.lvl i{display:block;height:100%;background:#141414}
+.pystat{font-size:12px;color:var(--soft)}
+</style>
+<header class="top"><div class="wrap">
+  <div class="logo"><svg width="22" height="26" viewBox="0 0 13 15" aria-hidden="true"><rect width="3" height="15" fill="currentColor"/><rect x="10" width="3" height="15" fill="currentColor"/><rect x="3" y="2" width="7" height="2" fill="currentColor"/><rect x="3" y="6.5" width="7" height="2" fill="currentColor"/><rect x="3" y="11" width="7" height="2" fill="currentColor"/></svg>PROJECT LADDER</div>
+  <span class="pystat" id="pystat" title="Your code runs on your own device. Nothing is sent to a server.">Python in your browser: waiting</span>
+  <span class="stat" title="Days in a row with a finished skill"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="5" width="4" height="4" fill="#e0692b"/><rect x="3" y="4" width="8" height="5" fill="#e0692b"/><rect x="2" y="9" width="10" height="5" fill="#e0692b"/></svg><span id="streak">0 day streak</span></span>
+  <button class="stat" id="trophyBtn" type="button"><svg width="14" height="14" viewBox="0 0 7 7" aria-hidden="true"><rect x="1" width="5" height="3" fill="currentColor"/><rect x="3" y="3" width="1" height="2" fill="currentColor"/><rect x="2" y="5" width="3" height="2" fill="currentColor"/></svg><span id="trophies">0 trophies</span></button>
+  <span class="stat xp" title="XP: points for finishing things. Every 100 XP is a new level."><span id="xp">0 XP</span> · <span id="lvl">LVL 1</span><span class="lvl" aria-hidden="true"><i id="lvlbar" style="width:0"></i></span></span>
+</div></header>
+
+<style>
+.hero{padding-top:40px;padding-bottom:8px}
+.hero h1{margin:10px 0 0;font-size:clamp(30px,4.6vw,52px);font-weight:500;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;max-width:22ch}
+.hero>p{margin:12px 0 0;font-size:15px;max-width:66ch;color:var(--soft)}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
+.th{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--card);padding:0;min-height:44px}
+.th.on{border:2px solid var(--ink);box-shadow:0 0 0 4px var(--acc)}
+.th .pv{height:120px;position:relative;overflow:hidden}
+.th .tx{padding:14px 16px}.th .tx b{display:block;font-weight:500;font-size:17px}.th .tx span{display:block;font-size:13px;color:var(--soft);margin-top:4px}
+.th .sel{font-size:12px;margin-top:10px;display:inline-block;padding:3px 8px;background:var(--chip)}
+.th.on .sel{background:var(--acc);color:#141414}
+.prog{display:flex;align-items:center;gap:14px;margin-top:20px;max-width:560px;font-size:13px}
+.prog .bar{flex:1;height:10px;background:var(--card);border:1px solid var(--soft)}.prog .bar i{display:block;height:100%;background:var(--ink);transition:width .6s}
+.how{padding-top:8px}.how[hidden]{display:none}
+.howg{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.howg li{background:var(--card);border:1px solid var(--line);padding:14px;font-size:13px;line-height:1.5;display:grid;grid-template-columns:36px 1fr;column-gap:12px;align-items:center}
+.howg svg{grid-row:span 2;width:36px;height:36px;fill:var(--acc-ink);background:var(--accs);padding:6px}
+.howg b{display:block;font-weight:500;font-size:13px;color:var(--acc-ink)}
+.gloss{font-size:12px;color:var(--soft);margin:10px 0 0}.gloss b{font-weight:500;color:var(--ink)}
+#pickmsg{font-size:13px;color:var(--badink)}
+</style>
+<section class="wrap hero">
+  <div class="lbl">FREE PYTHON COURSE FOR BEGINNERS · NO SIGNUP · NOTHING TO INSTALL</div>
+  <h1>Learn Python by building something you care about</h1>
+  <p>12 skills, 10 minutes each. Pick a story: you watch each skill happen in it, then write the code yourself.</p>
+  <div class="themes" id="themes" role="group" aria-label="Pick your story"></div>
+  <div class="row" style="margin-top:20px"><button class="btn dark" type="button" id="startBtn">Start skill 1 →</button><button class="btn" type="button" id="howBtn" aria-expanded="true" aria-controls="how">How it works</button><span id="pickmsg" aria-live="polite"></span></div>
+  <div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptext">0 / 13 skills</span></div>
+</section>
+<section class="wrap how" id="how" aria-label="How it works">
+  <ol class="howg">
+    <li><svg viewBox="0 0 8 8" aria-hidden="true"><rect x="2" y="1" width="1" height="6"/><rect x="3" y="2" width="1" height="4"/><rect x="4" y="3" width="1" height="2"/></svg><b>01 · WATCH</b>See the code play out as a story.</li>
+    <li><svg viewBox="0 0 8 8" aria-hidden="true"><rect x="2" y="1" width="4" height="1"/><rect x="5" y="2" width="1" height="2"/><rect x="3" y="4" width="2" height="1"/><rect x="3" y="6" width="2" height="1"/></svg><b>02 · PREDICT</b>Guess what happens. No penalty.</li>
+    <li><svg viewBox="0 0 8 8" aria-hidden="true"><rect x="1" y="3" width="1" height="2"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="6" y="3" width="1" height="2"/><rect x="5" y="2" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/></svg><b>03 · PLAN + CODE</b>Order the steps, write real Python.</li>
+    <li><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" width="1" height="2"/><rect x="3" y="2" width="3" height="1"/><rect y="3" width="9" height="2"/><rect x="2" y="5" width="5" height="1"/><rect x="1" y="6" width="3" height="3"/><rect x="5" y="6" width="3" height="3"/></svg><b>04 · WIN</b>Stars, XP, then two quick drills.</li>
+  </ol>
+</section>
+
+<style>
+.grid{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;padding-block:28px 60px}
+.ladder{flex:1 1 250px;max-width:300px;list-style:none;margin:0;padding:0 0 0 22px;border-left:1px solid var(--soft);display:flex;flex-direction:column;gap:4px}
+.ladder li{position:relative}
+.ladder li::before{content:"";position:absolute;left:-28px;top:12px;width:9px;height:9px;border:2px solid var(--ink);background:var(--card)}
+.ladder li.done::before{background:var(--ink)}.ladder li.now::before{background:var(--acc)}
+.ladder button{width:100%;text-align:left;background:none;border:1px solid transparent;padding:6px 10px;min-height:44px}
+.ladder li:not(.now) .chip{background:none;padding:0;font-size:11px;color:var(--soft)}
+.ladder button:hover{border-color:var(--line);background:var(--card)}
+.ladder li.now button{background:var(--card);border-color:var(--ink)}
+.ladder .k{display:block;font-size:14px;font-weight:500;margin-top:1px}
+.ladder .t{display:block;font-size:12px;line-height:1.45;color:var(--soft);margin-top:2px}
+.ladder .st{display:block;font-size:12px;line-height:1.45;margin-top:3px;color:var(--acc-ink)}
+.ladder li.locked .k{color:var(--soft)}
+.ladder .s{font-size:12px;color:#c58a12;margin-left:8px}
+.ladder .lv2{border:1px dashed var(--soft);padding:10px;font-size:12px;color:var(--soft);margin-top:10px}
+@media(max-width:900px){.ladder{max-width:none;flex-basis:100%;flex-direction:row;overflow-x:auto;border-left:0;padding:0 0 6px;gap:8px;scroll-snap-type:x mandatory}.ladder li{flex:0 0 210px;scroll-snap-align:start}.ladder li::before{display:none}.ladder .lv2{margin-top:0}}
+.card{flex:999 1 600px;background:var(--card);border:1px solid var(--line)}
+.head{padding:28px 32px 18px}
+.head h2{margin:8px 0 6px;font-size:clamp(22px,3vw,30px);font-weight:500;line-height:1.25}
+.head p{margin:0;font-size:14px;color:var(--soft);max-width:70ch}
+.head .learn{color:var(--ink);margin-bottom:6px}.head .learn b{font-weight:500;color:var(--acc-ink)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 32px}
+.tabs button{text-align:left;padding:8px 12px;min-height:52px;border:1px solid var(--line);background:var(--card)}
+.tabs button.on{background:var(--acc);color:#141414;border:2px solid var(--ink)}
+.tabs button.done{background:var(--chip)}
+.tabs small{display:block;font-size:11px;opacity:.8}.tabs b{font-weight:500;font-size:14px}
+.guide{margin:16px 32px 0;padding:10px 14px;border:1px solid var(--line);background:var(--chip);font-size:13px;line-height:1.6}.guide b{font-weight:500}
+.body{padding:20px 32px 8px}
+@media(max-width:600px){.head,.tabs,.body{padding-left:16px;padding-right:16px}.head{padding-top:20px}.tabs b{font-size:12px}.guide{margin:14px 16px 0}}
+</style>
+<div class="wrap grid">
+  <ol class="ladder" id="ladder" aria-label="Skills"></ol>
+  <article class="card" id="card">
+    <div class="head"><div id="chips"></div><h2 id="stitle">Loading the lesson…</h2><p class="learn" id="slearn"></p><p id="sstory"></p></div>
+    <nav class="tabs" id="tabs" aria-label="Lesson stages"></nav>
+    <div class="guide" id="guide" aria-live="polite"></div>
+    <div class="body" id="stage"></div>
+    <div id="fb"></div>
+  </article>
+</div>
+
+<style>
+.idea{border:1px solid var(--line);background:var(--card);display:flex;flex-wrap:wrap;gap:6px 24px;padding:16px 18px;margin-bottom:16px;box-shadow:inset 4px 0 var(--acc)}
+.idea>div{flex:1 1 300px}.idea h3{margin:0 0 6px;font-size:16px;font-weight:500}.idea p{margin:0 0 6px;font-size:13px}
+.idea pre{margin:0;flex:1 1 280px;align-self:flex-start;background:#161616;color:#eee;padding:12px;font:13px/1.7 inherit;overflow-x:auto}
+.idea .tip{color:var(--soft)}
+.idea summary{font-size:12px;color:var(--acc-ink);cursor:pointer;min-height:28px;display:inline-flex;align-items:center}
+details.tw summary{cursor:pointer;min-height:28px}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"scene side" "mem side";gap:16px;align-items:start}
+@media(max-width:760px){.wgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"scene" "side" "mem"}}
+.split{display:flex;flex-wrap:wrap;gap:16px}.split>*{flex:1 1 330px}
+.scene{position:relative;height:270px;overflow:hidden}
+.scene.small{height:210px}
+@media(max-width:760px){.scene{height:220px}}
+.shout{position:absolute;left:50%;top:36%;transform:translateX(-50%);padding:6px 14px;background:#fff;color:#141414;border:2px solid #141414;font-size:20px;font-weight:700;z-index:5;animation:pop .5s ease-out;white-space:nowrap}
+@keyframes pop{0%{transform:translateX(-50%) scale(.5);opacity:0}60%{transform:translateX(-50%) scale(1.12)}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.typed{position:absolute;left:8px;bottom:8px;background:#fff;color:#141414;border:2px solid #141414;padding:3px 10px;font-size:13px;z-index:5;animation:pop2 .3s}
+@keyframes pop2{0%{opacity:0;transform:translateY(8px)}}
+.scene.crash::after{content:"";position:absolute;inset:0;background:rgba(200,30,20,.35);animation:fl .9s;z-index:4}
+@keyframes fl{0%,40%{opacity:1}100%{opacity:0}}
+/* cricket */
+.cr{background:#3e7b3a;border:1px solid #2e5e2b}
+.cr .rope{position:absolute;inset:4%;border:2px dashed #cde5c9;border-radius:50%}
+.cr .pitch{position:absolute;left:43%;width:14%;top:12%;height:76%;background:#d9c48e}
+.cr .crease{position:absolute;left:calc(50% - 8px);width:16px;height:5px;background:#fff}
+.cr .stumps{position:absolute;left:calc(50% - 6px);top:calc(84% - 14px);display:flex;gap:2px;transform-origin:bottom;transition:transform .4s}
+.cr .stumps i{width:3px;height:14px;background:#f5ecd7}.cr .stumps.down{transform:rotate(55deg) translateY(4px)}
+.cr .fld{position:absolute;width:8px;height:8px;background:#e8d44d}
+.cr svg.p{position:absolute}
+.ballx{position:absolute;width:11px;height:11px;margin:-5px 0 0 -5px;background:#d7261e;border:1px solid #fff;left:50%;top:12%;z-index:3}
+.ballx.air{animation:air .8s ease-out}@keyframes air{50%{transform:scale(2.2)}}
+.ballx.badb{background:#888}
+/* quiz */
+.qz{background:#2b2366;border:1px solid #1d1747;color:#fff}
+.qz .lights{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between}
+.qz .lights i{width:6px;height:6px;background:#f0b44c;opacity:.5;animation:blink 1.6s infinite}
+.qz .lights i:nth-child(2n){animation-delay:.8s}@keyframes blink{50%{opacity:1}}
+.qz .sc{position:absolute;top:22px;right:12px;background:#141414;padding:4px 10px;font-size:12px;border:1px solid #4a3fb0}.qz .sc b{font-size:16px;color:#7be08f;margin-left:6px;display:inline-block}
+.qz .sc b.bump{animation:bump .5s}@keyframes bump{50%{transform:scale(1.5)}}
+.qz .qc{position:absolute;left:12%;right:12%;top:26%;min-height:56px;background:#fffbe8;color:#141414;padding:10px 14px;font-size:14px;font-weight:500;text-align:center;display:grid;place-items:center;border:3px solid #f0b44c}
+.qz .qc.flip{animation:flip .5s}@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.qz .op{position:absolute;left:12%;right:12%;bottom:14%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qz .op i{font-style:normal;background:#4a3fb0;border:2px solid #6e64d8;padding:6px;text-align:center;font-weight:700;font-size:13px;transition:background .3s}
+.qz .op i.ok{background:#2f8f4e;border-color:#7be08f}.qz .op i.no{background:#a3261c;border-color:#f08a7b}
+.qz svg.host{position:absolute;left:10px;bottom:10px}
+.scene.small .qz-x{display:none}
+.th .pv .qz .qc{top:24px;min-height:0;padding:4px 8px;font-size:11px;border-width:2px}.th .pv .qz .op{bottom:8px;gap:4px}.th .pv .qz .op i{padding:1px;font-size:11px}.th .pv .qz .sc{display:none}
+/* rest */
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;background:#141414;color:#fff;padding:8px 4px}
+.board small{display:block;font-size:10px;color:#b5b5b5}.board b{font-size:20px;overflow-wrap:anywhere}
+.code{background:var(--chip);border:1px solid var(--line);padding:10px 0;font-size:13px;overflow-x:auto}
+.code div{white-space:pre;padding:0 12px;line-height:2;border-left:3px solid transparent}
+.code div.on{background:var(--accs);border-left-color:var(--acc-ink)}
+.code span.n{color:var(--soft);display:inline-block;width:2.2em}
+.mem{border:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:10px;min-height:70px}
+.var{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.var>span{font-size:12px;color:var(--soft);min-width:5.5em;padding-top:12px}
+.box{min-width:42px;min-height:40px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--soft);background:var(--card);font-weight:500;font-size:14px}
+.box.hl{border:2px solid var(--acc-ink);background:var(--accs)}.box.fn{background:var(--chip);font-size:12px}
+.cells{display:flex;gap:4px;flex-wrap:wrap}.cell{text-align:center}.cell small{display:block;font-size:10px;color:var(--soft)}
+.rowi{display:flex;gap:6px;align-items:center}.rowi>small{font-size:10px;color:var(--soft);width:1.6em}
+.flash{animation:flash .7s}@keyframes flash{0%{background:var(--acc)}}
+.out{background:#141414;color:#ededed;font-size:13px;padding:8px 12px;min-height:40px;white-space:pre-wrap;max-height:190px;overflow:auto}
+.note{padding:10px 12px;background:var(--accs);font-size:13px;line-height:1.6;min-height:46px}
+</style>
+
+<style>
+.pq{border:1px solid var(--line);padding:24px}
+.pq h3{margin:8px 0 18px;font-size:clamp(17px,2.2vw,21px);font-weight:500;line-height:1.45;max-width:60ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opts button{padding:14px 10px;font-size:18px;font-weight:700;border:1px solid var(--line);background:var(--card);min-height:60px}
+.opts button.right{background:var(--ok);border:2px solid var(--ink)}.opts button.wrong{background:var(--warn);border:2px solid var(--ink)}
+.msg{padding:10px 12px;font-size:13px;line-height:1.6}
+.msg.ok{background:var(--ok);color:var(--okink)}.msg.warn{background:var(--warn);color:var(--warnink)}.msg.bad{background:var(--bad);color:var(--badink)}.msg.n{background:var(--chip)}
+.task{font-size:14px;margin:0 0 12px;max-width:72ch}
+.plan{border:1px solid var(--line);padding:16px;margin-bottom:14px;box-shadow:inset 4px 0 #f0b44c}
+.plan h3{margin:0 0 4px;font-size:16px;font-weight:500}.plan p{margin:0 0 10px;font-size:13px;color:var(--soft)}
+.pick{display:flex;flex-direction:column;gap:6px}
+.pick button{text-align:left;padding:10px 12px;border:1px solid var(--line);background:var(--card);font-size:13px;min-height:44px}
+.pick button.shake{animation:shake .35s;border-color:#b3261e}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.plist{margin:0;padding-left:22px;font-size:13px;line-height:1.8}
+.plan.done{padding:10px 14px}.plan.done h3{font-size:13px}
+.feed{border:1px solid var(--line);padding:10px 12px;font-size:13px}.feed .chip{margin:2px 4px 0 0;background:var(--accs)}
+.ed{display:flex;border:1px solid var(--line);background:#161616;color:#eee;height:300px}
+.gut{padding:10px 6px;text-align:right;color:#888;font-size:13px;line-height:21px;user-select:none;overflow:hidden;min-width:2.6em}
+.gut div.err{background:#8a1c14;color:#fff}
+.ed textarea{flex:1;border:0;resize:none;background:transparent;color:#f0f0f0;padding:10px;font-size:13px;line-height:21px;white-space:pre;overflow:auto;tab-size:4;outline:none}
+.ed:focus-within{outline:3px solid var(--acc-ink)}
+table.tr{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.tr th{font-size:11px;font-weight:500;color:var(--soft);text-align:left;padding:6px 8px;background:var(--chip)}
+table.tr td{padding:6px 8px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+table.tr tr.ok td{background:var(--ok)}table.tr tr.no td{background:var(--warn)}table.tr tr.first td{background:var(--bad)}table.tr tr.first td:first-child{box-shadow:inset 3px 0 #b3261e}
+table.tr tr.live td{background:var(--accs)}table.tr td.m{text-align:right;font-weight:700}
+.twist{border:1px dashed var(--soft);padding:12px 14px;font-size:13px}
+.hints .msg{border:1px dashed var(--soft);margin-top:6px}
+.win{position:relative;overflow:hidden;background:#141414;color:#fff;padding:34px 22px;text-align:center}
+.win h3{margin:6px 0;font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.1}
+.cf{position:absolute;top:-10px;width:8px;height:8px;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(0)}100%{transform:translateY(320px) rotate(220deg);opacity:.2}}
+.stars{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+.tile{border:1px solid var(--line);padding:14px}.tile b{display:block;font-size:22px;margin-top:4px}
+.sec{margin-top:22px}.sec>h3{margin:0 0 4px;font-size:16px;font-weight:500}.sec>p{margin:0 0 10px;font-size:13px;color:var(--soft)}
+.drill{border:1px solid var(--line);padding:14px;margin-top:10px}.drill.ok{background:var(--ok)}
+.drill .ed{height:190px}.drill .res{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.revq{border:1px solid var(--line);padding:14px;margin-top:10px}.revq p{margin:0 0 10px;font-size:14px}
+.revq .opts button{font-size:15px;min-height:48px;padding:8px}
+.home ol{margin:8px 0 12px;padding-left:20px;font-size:13px;line-height:1.8}
+.sim{background:#141414;color:#7be08f;font-size:clamp(16px,2.4vw,22px);font-weight:700;padding:16px;text-align:center;min-height:60px}
+.fb{border-top:1px solid var(--line);padding:16px 32px 22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}
+.fb .btn{font-size:12px;min-height:40px}.fb .btn.on{background:var(--ink);color:var(--card)}
+.fb input{flex:1 1 220px;min-height:40px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:14px}
+@media(max-width:600px){.fb{padding:14px 16px}}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:20;padding:16px}
+.dlg.open{display:grid}
+.dlg>div{background:var(--card);border:1px solid var(--line);max-width:560px;width:100%;padding:22px;max-height:85vh;overflow:auto}
+.tro{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0}
+.tro div{border:1px solid var(--line);padding:10px;font-size:13px}.tro div.got{background:var(--acc);color:#141414}
+.foot{font-size:12px;color:var(--soft);padding-bottom:40px}
+.foot button{background:none;border:0;text-decoration:underline;padding:0;color:inherit;font-size:12px}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div>
+  <h3 id="dlgt" style="margin:0;font-weight:500">Trophies</h3>
+  <div class="tro" id="tro"></div>
+  <button class="btn" type="button" id="dlgx">Close</button>
+</div></div>
+<p class="wrap foot">Progress is saved in this browser. <button type="button" id="preview">Open every skill (preview)</button> · <button type="button" id="resetAll">Reset my progress</button></p>
+
+<script>
+/* Project Ladder, Level 1. Skills are shared; themes tell each skill as a story. Used by the page and the tests. */
+const MISSING = "__missing__";
+const F = (line, mem, o) => Object.assign({ line, mem: mem || {} }, o || {});
+const Q = (q, options, answer, explain) => ({ q, options, answer, explain });
+const D = (kind, text, starter, solution, check) => ({ kind, text, starter, solution, check });
+
+/* ---------------- shared skills ---------------- */
+const SKILLS = [
+{ name: "Variables and print", teaches: "Store a value in a named box and show it.", trophy: "First box",
+  learn: { what: "A variable is a named box that stores a value. print() shows a value on the screen.", why: "Programs have to remember things: a score, a name, how much time is left.", example: `score = 0
+name = "Priya"
+score = score + 10   # score is now 10
+print(name, score)`, tip: "Text goes in quotes. Numbers don't." },
+  drills: [
+    D("bug", "This crashes. Fix it so it prints 4.", `runs = 4
+print(Runs)
+`, `runs = 4
+print(runs)
+`, { main: { vars: [{ name: "runs", expect: 4 }] }, output: ["4"] }),
+    D("write", "Make lives hold 3. Then take 1 away with lives = lives - 1, and print it.", `# your code here
+`, `lives = 3
+lives = lives - 1
+print(lives)
+`, { main: { vars: [{ name: "lives", expect: 2 }] }, output: ["2"], mustUse: [{ re: "lives\\s*=\\s*lives\\s*-\\s*1", msg: "Take 1 away using lives = lives - 1, so you practise updating a variable." }] })] },
+{ name: "Numbers and maths", teaches: "Calculate with + - * / // % and round().", trophy: "Number cruncher",
+  learn: { what: "Python is a calculator. / always gives a decimal, // divides and drops the decimal, % gives the remainder, and round() tidies decimals.", why: "Scores, rates, percentages and time left are all maths.", example: `print(7 / 2)          # 3.5
+print(7 // 2)         # 3
+print(7 % 2)          # 1
+print(round(3.456, 2))  # 3.46`, tip: "Brackets work like in school maths: (2 + 3) * 4 is 20." },
+  drills: [
+    D("bug", "overs should be whole overs only (3), not 3.33… Fix the operator.", `balls = 20
+overs = balls / 6
+print(overs)
+`, `balls = 20
+overs = balls // 6
+print(overs)
+`, { main: { vars: [{ name: "overs", expect: 3 }] } }),
+    D("write", "A game lasts 125 minutes. Make hours hold the whole hours and minutes hold the minutes left over (use // and %).", `total = 125
+`, `total = 125
+hours = total // 60
+minutes = total % 60
+`, { main: { vars: [{ name: "hours", expect: 2 }, { name: "minutes", expect: 5 }] }, mustUse: [{ re: "%", msg: "Use % to get the leftover minutes." }] })] },
+{ name: "Strings", teaches: "Work with text: glue it, change case, slice it, f-strings.", trophy: "Wordsmith",
+  learn: { what: "Text in Python is called a string. You can glue strings with +, change case with .upper(), take pieces with [start:end], and put values inside with f-strings.", why: "Every screen shows text: names, messages, scoreboards.", example: `name = "virat kohli"
+print(name.title())        # Virat Kohli
+print(name[0:5])           # virat
+print(f"{name} scored {82}")`, tip: "A string is like a list of letters: name[0] is the first letter." },
+  drills: [
+    D("bug", "This crashes. Fix it so line holds \"Rohit scored 45\".", `name = "Rohit"
+runs = 45
+line = name + " scored " + runs
+`, `name = "Rohit"
+runs = 45
+line = name + " scored " + str(runs)
+`, { main: { vars: [{ name: "line", expect: "Rohit scored 45" }] } }),
+    D("write", "Make short hold \"SHUBMAN\": take the first word with slicing, then make it capitals.", `player = "shubman gill"
+`, `player = "shubman gill"
+short = player[0:7].upper()
+`, { main: { vars: [{ name: "short", expect: "SHUBMAN" }] }, mustUse: [{ re: "\\[", msg: "Use slicing, like player[0:7], to cut out the first word." }] })] },
+{ name: "Asking the user: input()", teaches: "Let the user type, and turn text into numbers.", trophy: "Good listener",
+  learn: { what: "input() waits for the user to type something and gives it back as text. int() turns number-looking text into a real number.", why: "Programs become interactive: games, quizzes, calculators.", example: `name = input("Your name? ")
+age = int(input("Your age? "))
+print(f"Hi {name}, next year you'll be {age + 1}")`, tip: "On this site, what the user types comes from the box beside your code, one line per input()." },
+  drills: [
+    D("bug", "The user types 4. This crashes. Fix it so total is 6.", `runs = input("Runs? ")
+total = runs + 2
+print(total)
+`, `runs = int(input("Runs? "))
+total = runs + 2
+print(total)
+`, { inputs: ["4"], main: { vars: [{ name: "total", expect: 6 }] } }),
+    D("write", "The user types their name. Ask for it with input() and print \"Welcome, NAME!\".", `# your code here
+`, `name = input("Name? ")
+print(f"Welcome, {name}!")
+`, { inputs: ["Rohit"], main: {}, output: ["Welcome, Rohit!"], mustUse: [{ re: "input\\(", msg: "Use input() to ask for the name." }] })] },
+{ name: "Reading errors", teaches: "Read a traceback: which line, which error, why.", trophy: "Bug detective",
+  learn: { what: "When Python crashes it prints a traceback. Read it from the bottom: the last line names the error and why, the line above shows which line of your code broke.", why: "Every programmer hits errors all day. Reading them calmly is the real skill.", example: `Traceback (most recent call last):
+  File "score.py", line 3, in <module>
+    print(totl)
+NameError: name 'totl' is not defined`, tip: "NameError: unknown name (often a typo). TypeError: mixing text and numbers. SyntaxError: Python can't read the line. IndentationError: wrong spacing." },
+  drills: [
+    D("bug", "NameError! Read it, then fix it so it prints INDIA.", `team = "India"
+print(Team.upper())
+`, `team = "India"
+print(team.upper())
+`, { main: {}, output: ["INDIA"] }),
+    D("bug", "TypeError! Read it, then fix it so it prints Team size: 11.", `players = 11
+print("Team size: " + players)
+`, `players = 11
+print("Team size: " + str(players))
+`, { main: {}, output: ["Team size: 11"] })] },
+{ name: "if and else", teaches: "Make decisions: do one thing or the other.", trophy: "Decision maker",
+  learn: { what: "if runs a block only when a condition is True. else runs when it's False.", why: "Games and apps react differently to different situations.", example: `score = 75
+if score >= 50:
+    print("Pass")
+else:
+    print("Try again")`, tip: "== compares, = stores. Mixing them up is the most common beginner bug. Don't forget the colon." },
+  drills: [
+    D("bug", "SyntaxError! Fix the if line so it prints OUT!", `ball = "W"
+if ball = "W":
+    print("OUT!")
+`, `ball = "W"
+if ball == "W":
+    print("OUT!")
+`, { main: {}, output: ["OUT!"] }),
+    D("write", "If total is 12 or more, print WON. Otherwise print LOST.", `total = 14
+`, `total = 14
+if total >= 12:
+    print("WON")
+else:
+    print("LOST")
+`, { main: {}, output: ["WON"], mustUse: [{ re: "\\bif\\b[\\s\\S]*\\belse\\b", msg: "Use if and else, so it would also print LOST for a low total." }] })] },
+{ name: "elif, and, or", teaches: "Choose between many paths and combine conditions.", trophy: "Path finder",
+  learn: { what: "elif checks another condition, but only if the ones above were False. and needs both sides True. or needs just one.", why: "Real choices often have more than two answers.", example: `score = 85
+if score >= 90:
+    print("Gold")
+elif score >= 70:
+    print("Silver")
+else:
+    print("Bronze")`, tip: "Python checks from the top and runs only the first True block." },
+  drills: [
+    D("bug", "ball is 1, but is_boundary isn't False! Fix the condition.", `ball = 1
+is_boundary = ball == 4 or 6
+print(is_boundary)
+`, `ball = 1
+is_boundary = ball == 4 or ball == 6
+print(is_boundary)
+`, { main: { vars: [{ name: "is_boundary", expect: false }] } }),
+    D("write", "Make kind hold \"dot\" for 0, \"boundary\" for 4 or 6, and \"runs\" for anything else. Use if, elif and else.", `ball = 4
+`, `ball = 4
+if ball == 0:
+    kind = "dot"
+elif ball == 4 or ball == 6:
+    kind = "boundary"
+else:
+    kind = "runs"
+`, { main: { vars: [{ name: "kind", expect: "boundary" }] }, mustUse: [{ re: "\\belif\\b", msg: "Use elif for the middle choice." }] })] },
+{ name: "Lists", teaches: "Keep many values in order in one variable.", trophy: "List keeper",
+  learn: { what: "A list keeps many values in order inside one variable. Get one with an index, count them with len(), and add one with .append().", why: "A quiz has many questions. A match has many balls.", example: `over = [4, 1, 0]
+print(over[0])     # 4, the first one
+print(len(over))   # 3
+over.append(6)     # now [4, 1, 0, 6]`, tip: "Indexes start at 0. The last item is at [-1]." },
+  drills: [
+    D("bug", "first should hold the first item (4), but it holds 1. Fix the index.", `over = [4, 1, 0, 6, 2, 1]
+first = over[1]
+`, `over = [4, 1, 0, 6, 2, 1]
+first = over[0]
+`, { main: { vars: [{ name: "first", expect: 4 }] } }),
+    D("write", "Make captain hold \"Rohit\" using an index, and count hold how many players there are, using len().", `players = ["Rohit", "Gill", "Kohli"]
+`, `players = ["Rohit", "Gill", "Kohli"]
+captain = players[0]
+count = len(players)
+`, { main: { vars: [{ name: "captain", expect: "Rohit" }, { name: "count", expect: 3 }] }, mustUse: [{ re: "players\\s*\\[", msg: "Take captain from the list with an index, like players[0]." }] })] },
+{ name: "for loops", teaches: "Repeat code once for every item in a list.", trophy: "First loop",
+  learn: { what: "A for loop runs the same lines once for every item in a list.", why: "Adding 6 numbers by hand is fine. Adding 600 isn't. The loop does the repeating.", example: `for name in ["Rohit", "Gill"]:
+    print("Hello", name)`, tip: "The lines inside the loop are indented 4 spaces. That's how Python knows what repeats." },
+  drills: [
+    D("bug", "IndentationError! Fix it so it prints 6.", `balls = [1, 2, 3]
+total = 0
+for b in balls:
+total = total + b
+print(total)
+`, `balls = [1, 2, 3]
+total = 0
+for b in balls:
+    total = total + b
+print(total)
+`, { main: { vars: [{ name: "total", expect: 6 }] }, output: ["6"] }),
+    D("write", "Use a loop to print every player with \"Next in:\" before the name.", `players = ["Rohit", "Gill", "Kohli"]
+`, `players = ["Rohit", "Gill", "Kohli"]
+for p in players:
+    print("Next in:", p)
+`, { main: {}, output: ["Next in: Rohit", "Next in: Gill", "Next in: Kohli"], mustUse: [{ re: "\\bfor\\b", msg: "Use a for loop, so it works for any number of players." }] })] },
+{ name: "while loops", teaches: "Repeat until something changes.", trophy: "Never give up",
+  learn: { what: "A while loop repeats as long as its condition is True. Use it when you don't know in advance how many times.", why: "Keep asking until the answer is right. Keep playing until lives run out.", example: `lives = 3
+while lives > 0:
+    print("Lives:", lives)
+    lives = lives - 1
+print("Game over")`, tip: "Something inside the loop must change, or it runs forever." },
+  drills: [
+    D("bug", "This never stops! Fix it so the loop ends with balls at 6.", `balls = 0
+while balls < 6:
+    print("Bowling")
+`, `balls = 0
+while balls < 6:
+    print("Bowling")
+    balls = balls + 1
+`, { main: { vars: [{ name: "balls", expect: 6 }] } }),
+    D("write", "Start with coins = 1. Keep doubling coins while it's 100 or less, and count the doublings in rounds.", `coins = 1
+rounds = 0
+`, `coins = 1
+rounds = 0
+while coins <= 100:
+    coins = coins * 2
+    rounds = rounds + 1
+`, { main: { vars: [{ name: "coins", expect: 128 }, { name: "rounds", expect: 7 }] }, mustUse: [{ re: "\\bwhile\\b", msg: "Use a while loop." }] })] },
+{ name: "Functions", teaches: "Package code into a reusable machine.", trophy: "Machine maker",
+  learn: { what: "A function is a named machine. Inputs go in, and return sends a result back out.", why: "Write the logic once, then use it everywhere.", example: `def square(x):
+    return x * x
+
+print(square(4))   # 16`, tip: "return ends the function. Anything after it inside the function never runs." },
+  drills: [
+    D("bug", "double(5) gives None. Fix it so it gives 10.", `def double(x):
+    x * 2
+
+print(double(5))
+`, `def double(x):
+    return x * 2
+
+print(double(5))
+`, { main: { tests: [{ expr: "double(5)", expect: 10 }, { expr: "double(0)", expect: 0 }] } }),
+    D("write", "From a blank file: write is_even(n) that returns True if n is even, else False. (Hint: n % 2)", `# write is_even(n) here
+`, `def is_even(n):
+    return n % 2 == 0
+`, { main: { tests: [{ expr: "is_even(4)", expect: true }, { expr: "is_even(7)", expect: false }, { expr: "is_even(0)", expect: true }] } })] },
+{ name: "random and import", teaches: "Use Python's built-in tools, and add chance.", trophy: "Lucky coder",
+  learn: { what: "import brings in extra tools that come with Python. The random tool picks things by chance.", why: "Games need surprise: dice rolls, shuffled questions, random balls.", example: `import random
+print(random.randint(1, 6))           # a dice roll
+print(random.choice(["A", "B", "C"]))  # one of these`, tip: "Each run can give a different result. That's the point." },
+  drills: [
+    D("bug", "NameError! This forgot something at the top. Fix it.", `roll = random.randint(1, 6)
+print(roll)
+`, `import random
+roll = random.randint(1, 6)
+print(roll)
+`, { main: { tests: [{ expr: "1 <= roll <= 6", show: "roll is 1 to 6", expect: true }] } }),
+    D("write", "Make coin hold \"heads\" or \"tails\", picked with random.choice.", `import random
+`, `import random
+coin = random.choice(["heads", "tails"])
+`, { main: { tests: [{ expr: "coin in ('heads', 'tails')", show: "coin is heads or tails", expect: true }] }, mustUse: [{ re: "random\\.choice", msg: "Use random.choice([...])." }] })] },
+{ name: "Capstone: build it yourself", teaches: "Everything together, starting from an empty file.", trophy: "Level 1 champion", capstone: true,
+  learn: { what: "No starter code this time. You plan it, you write it, you test it.", why: "This is the real skill: going from an idea to a working program on your own.", example: `# A good way to start a blank file:
+# 1. Write the plan as comments
+# 2. Turn one comment into code
+# 3. Run it, fix it, move to the next`, tip: "Build one small piece at a time and press Run often." },
+  drills: [] }
+];
+
+const REVIEWS = {
+  2: [Q("x = 5, then x = x + 1. What is x?", ["5", "6", "51"], 1, "x + 1 uses the old value 5, so x becomes 6."),
+      Q("What does 7 // 2 give?", ["3.5", "3", "1"], 1, "// divides and drops the decimal: 3."),
+      Q("What does \"Hi\" + \"!\" * 2 give?", ["Hi!!", "Hi!Hi!", "Error"], 0, "* repeats the \"!\" twice, then + glues it on: Hi!!")],
+  5: [Q("input() always gives back...", ["a number", "text", "nothing"], 1, "Always text, even if the user typed digits. Use int() to get a number."),
+      Q("NameError: name 'scroe' is not defined. Most likely?", ["A typo", "Python is broken", "Missing colon"], 0, "Python doesn't know that name. Usually it's a spelling mistake."),
+      Q("Which line is a correct if?", ["if x = 5:", "if x == 5:", "if x == 5"], 1, "== compares, and the line ends with a colon.")],
+  8: [Q("over = [3, 0, 6]. What is over[-1]?", ["3", "6", "Error"], 1, "-1 counts from the end: the last item, 6."),
+      Q("score = 75. if score >= 90: Gold, elif score >= 70: Silver, else Bronze. What prints?", ["Gold", "Silver", "Bronze"], 1, "Not 90 or more, but 70 or more: Silver."),
+      Q("How many times does the inside of for b in [1, 2, 3, 4]: run?", ["3", "4", "5"], 1, "Once per item, and there are 4.")],
+  11: [Q("x = 10. while x < 5: ... How many times does the inside run?", ["0", "1", "Forever"], 0, "The condition is False from the start, so it never runs."),
+       Q("A function with no return line gives back...", ["0", "None", "An error"], 1, "Without return, Python gives back None."),
+       Q("Can random.randint(1, 6) give 6?", ["Yes", "No"], 0, "randint includes both ends: 1 to 6.")]
+};
+
+/* ---------------- themes ---------------- */
+const B = [4, 1, 0, 6, 2, 1];
+const THEMES = {
+cricket: { name: "Cricket Scorer", blurb: "Build a match scoreboard and simulator.", scene: "cricket", goal: "INDIA 13/0 - WON", goalText: "A match simulator that plays random overs and keeps the score.",
+  steps: [
+  { title: "First ball: runs on the board", story: "The match starts. Ball 1 is hit for four. Your scoreboard needs somewhere to keep that number.",
+    watch: { code: ["runs = 4", "print(runs)", "runs = 6", "print(runs)"], frames: () => [
+      F(0, { runs: 4 }, { ball: 4, changed: "runs", note: "runs = 4 makes a box called runs and puts 4 inside." }),
+      F(1, { runs: 4 }, { out: "4", note: "print(runs) looks inside the box and shows what's there." }),
+      F(2, { runs: 6 }, { ball: 6, changed: "runs", note: "Next ball is a six. runs = 6 throws out the 4 and puts 6 in the same box." }),
+      F(3, { runs: 6 }, { out: "6", note: "Same name, new value. A variable always holds its latest value." })] },
+    predict: Q("runs = 4, then runs = runs + 2. What does print(runs) show?", ["4", "6", "42"], 1, "runs + 2 takes what's in the box (4) and adds 2, so the box holds 6."),
+    plan: ["Make a box called runs that holds 6", "Make a box called batter that holds \"Kohli\"", "Print runs", "Print batter"],
+    task: { text: "Ball 1 went for a six by Kohli. Store the runs and the batter's name, then print both.", starter: `# 1. Make a variable called runs that holds 6
+# 2. Make a variable called batter that holds "Kohli"
+# 3. Print runs, then print batter
+`, solution: `runs = 6
+batter = "Kohli"
+print(runs)
+print(batter)
+`, hints: ["A variable is made with name = value, like score = 3.", "Text needs quotes: batter = \"Kohli\". Then print(runs) and print(batter)."] },
+    check: { main: { vars: [{ name: "runs", expect: 6 }, { name: "batter", expect: "Kohli" }] }, output: ["6", "Kohli"] },
+    twist: { text: "The next ball went for 4. Make total hold runs + 4.", check: { main: { vars: [{ name: "total", expect: 10 }] } }, solution: "\ntotal = runs + 4\n" } },
+  { title: "How many overs are left?", story: "A T20 innings has 120 balls. The commentator wants the run rate and how much of the innings is left.",
+    watch: { code: ["bowled = 47", "left = 120 - bowled", "overs = left // 6", "extra = left % 6", "print(overs, \"overs and\", extra, \"balls left\")"], frames: () => [
+      F(0, { bowled: 47 }, { changed: "bowled", note: "47 balls have been bowled." }),
+      F(1, { bowled: 47, left: 73 }, { changed: "left", note: "120 - 47 = 73 balls left." }),
+      F(2, { bowled: 47, left: 73, overs: 12 }, { changed: "overs", note: "73 // 6 = 12 whole overs. // drops the decimal." }),
+      F(3, { bowled: 47, left: 73, overs: 12, extra: 1 }, { changed: "extra", note: "73 % 6 = 1. % gives what's left over after the whole overs." }),
+      F(4, { bowled: 47, left: 73, overs: 12, extra: 1 }, { out: "12 overs and 1 balls left", shout: "12.1 OVERS LEFT" })] },
+    predict: Q("What does 20 // 6 give?", ["3.33", "3", "2"], 1, "// divides and drops the decimal: 20 / 6 is 3.33, so 3."),
+    plan: ["Start from runs and overs", "Divide runs by overs", "Round the answer to 2 decimals", "Store it in run_rate"],
+    task: { text: "India scored 167 in 20 overs. Make run_rate hold runs per over, rounded to 2 decimals.", starter: `runs = 167
+overs = 20
+# make run_rate here
+`, solution: `runs = 167
+overs = 20
+run_rate = round(runs / overs, 2)
+print(run_rate)
+`, hints: ["Runs per over means runs divided by overs.", "run_rate = round(runs / overs, 2)"] },
+    check: { main: { vars: [{ name: "run_rate", expect: 8.35 }] } },
+    twist: { text: "Australia need 190 in 20 overs. Make required_rate hold 190 / 20, rounded to 2 decimals.", check: { main: { vars: [{ name: "required_rate", expect: 9.5 }] } }, solution: "\nrequired_rate = round(190 / 20, 2)\n" } },
+  { title: "Build the batter's name card", story: "The big screen shows the batter's name and score. Build that text from separate pieces.",
+    watch: { code: ["name = \"virat kohli\"", "card = name.upper()", "print(card)", "print(f\"{card} - 82*\")"], frames: () => [
+      F(0, { name: "virat kohli" }, { changed: "name", note: "A string is text, written in quotes." }),
+      F(1, { name: "virat kohli", card: "VIRAT KOHLI" }, { changed: "card", note: ".upper() makes a capital-letter copy. name itself doesn't change." }),
+      F(2, { name: "virat kohli", card: "VIRAT KOHLI" }, { out: "VIRAT KOHLI" }),
+      F(3, { name: "virat kohli", card: "VIRAT KOHLI" }, { out: "VIRAT KOHLI - 82*", shout: "VIRAT KOHLI 82*", note: "An f-string puts values inside text: anything in { } gets filled in." })] },
+    predict: Q("What is \"kohli\"[0]?", ["k", "o", "kohli"], 0, "Index 0 is the first letter: k."),
+    plan: ["Join first and last with a space", "Make it capitals with .upper()", "Add runs and balls with an f-string", "Store the result in card"],
+    task: { text: "Make card hold \"ROHIT SHARMA 45 (30)\" from these variables, using .upper() and an f-string.", starter: `first = "rohit"
+last = "sharma"
+runs = 45
+balls = 30
+# make card here
+`, solution: `first = "rohit"
+last = "sharma"
+runs = 45
+balls = 30
+card = f"{first} {last}".upper() + f" {runs} ({balls})"
+print(card)
+`, hints: ["Build the name first: f\"{first} {last}\", then .upper() it.", "card = f\"{first.upper()} {last.upper()} {runs} ({balls})\""] },
+    check: { main: { vars: [{ name: "card", expect: "ROHIT SHARMA 45 (30)" }] }, mustUse: [{ re: "upper", msg: "Use .upper() to make the capitals, instead of typing them." }] },
+    twist: { text: "Make initials hold \"RS\" using first[0] and last[0].", check: { main: { vars: [{ name: "initials", expect: "RS" }] } }, solution: "\ninitials = (first[0] + last[0]).upper()\n" } },
+  { title: "The scorer types each ball", story: "A real scorer types every ball into the app. Your code has to read what they type.",
+    watch: { code: ["runs = input(\"Runs this ball? \")", "runs = int(runs)", "total = 10 + runs", "print(\"Total:\", total)"], frames: () => [
+      F(0, { runs: "4" }, { typed: "4", out: "Runs this ball? 4", changed: "runs", note: "input() waits. The scorer types 4. It arrives as the text \"4\", with quotes." }),
+      F(1, { runs: 4 }, { ball: 4, changed: "runs", note: "int() turns the text \"4\" into the number 4, so we can do maths." }),
+      F(2, { runs: 4, total: 14 }, { changed: "total" }),
+      F(3, { runs: 4, total: 14 }, { out: "Total: 14" })] },
+    predict: Q("The user types 5. What does input() give back?", ["The number 5", "The text \"5\"", "Nothing"], 1, "input() always gives text. That's why we need int()."),
+    plan: ["Ask for the first ball with input()", "Ask for the second ball with input()", "Turn both into numbers with int()", "Add them and print the total"],
+    task: { text: "The scorer types two balls (4, then 6). Read both with input(), turn them into numbers and print the total.", inputs: ["4", "6"], starter: `# read two balls, then print their total
+`, solution: `a = int(input("Ball 1? "))
+b = int(input("Ball 2? "))
+print(a + b)
+`, hints: ["Each input() call reads one line the user typed.", "a = int(input(\"Ball 1? \")) and the same for b, then print(a + b)."] },
+    check: { inputs: ["4", "6"], main: { cases: [{ inputs: ["1", "2"], output: ["3"] }] }, output: ["10"], mustUse: [{ re: "int\\(", msg: "Turn the typed text into numbers with int()." }, { re: "input\\(", msg: "Read the balls with input()." }] },
+    twist: { text: "Print it as \"Over so far: 10\" using an f-string.", check: { output: ["Over so far: 10"] }, solution: "\nprint(f\"Over so far: {a + b}\")\n" } },
+  { title: "The scoreboard crashed!", story: "Your friend's scoreboard code crashes at the worst moment. Read the error messages and fix it.",
+    watch: { code: ["runs = 4", "total = 10", "print(totl + runs)"], frames: () => [
+      F(0, { runs: 4 }, { changed: "runs" }),
+      F(1, { runs: 4, total: 10 }, { changed: "total" }),
+      F(2, { runs: 4, total: 10 }, { crash: true, shout: "CRASH!", out: "Traceback (most recent call last):\n  File \"score.py\", line 3, in <module>\n    print(totl + runs)\nNameError: name 'totl' is not defined", note: "Python stops and prints a traceback. Don't panic: read it from the bottom up." }),
+      F(2, { runs: 4, total: 10 }, { note: "Last line: NameError, name 'totl' is not defined. Python doesn't know totl." }),
+      F(2, { runs: 4, total: 10 }, { note: "The line above says line 3. Look there: totl should be total. One missing letter!" })] },
+    predict: Q("NameError: name 'totl' is not defined. What's most likely wrong?", ["A typo in a name", "Python is broken", "The computer is too slow"], 0, "NameError almost always means a misspelled name, or a variable used before it was made."),
+    plan: ["Run the code", "Read the last line of the error", "Go to the line number it names and fix it", "Run again until it works"],
+    task: { text: "This code has 2 bugs. Run it, read the error, fix that line, and run again until it prints Total: 14.", starter: `first = 4
+second = "10"
+total = first + second
+print("Total:", totl)
+`, solution: `first = 4
+second = "10"
+total = first + int(second)
+print("Total:", total)
+`, hints: ["The first error is a TypeError on line 3: second is text. Wrap it in int().", "The second error is a NameError on line 4: a misspelled name."] },
+    check: { main: { vars: [{ name: "total", expect: 14 }] }, output: ["Total: 14"] },
+    twist: { text: "Add this line at the end and fix it: print(\"Average: \" + total / 2). It should print Average: 7.0.", check: { output: ["Average: 7.0"] }, solution: "\nprint(\"Average: \" + str(total / 2))\n" } },
+  { title: "Wicket or runs?", story: "Each ball is either runs or a wicket, typed as W. The scoreboard has to react differently.",
+    watch: { code: ["ball = \"W\"", "if ball == \"W\":", "    print(\"OUT!\")", "else:", "    print(\"Runs:\", ball)"], frames: () => [
+      F(0, { ball: "W" }, { ball: "W", changed: "ball" }),
+      F(1, { ball: "W" }, { note: "Is ball == \"W\"? Yes, it's True, so Python runs the indented block under if." }),
+      F(2, { ball: "W" }, { out: "OUT!", note: "The else block is skipped completely." }),
+      F(-1, { ball: "W" }, { note: "If ball had been 4, the condition would be False and only the else block would run." })] },
+    predict: Q("ball = 4. With if ball == \"W\": print(\"OUT!\") else: print(\"Runs:\", ball), what prints?", ["OUT!", "Runs: 4", "Both"], 1, "4 isn't \"W\", so only the else block runs."),
+    plan: ["Read the ball with input()", "Check if it is \"W\"", "If yes: add 1 to wickets and print OUT!", "Otherwise: turn it into a number and add it to total"],
+    task: { text: "Read one ball. If it's W, add 1 to wickets and print OUT!. Otherwise add the runs to total. The checker tries W and 4.", inputs: ["W"], starter: `total = 20
+wickets = 2
+ball = input("Ball? ")
+# your if / else here
+`, solution: `total = 20
+wickets = 2
+ball = input("Ball? ")
+if ball == "W":
+    wickets = wickets + 1
+    print("OUT!")
+else:
+    total = total + int(ball)
+`, hints: ["if ball == \"W\": then two indented lines. else: one indented line.", "In else: total = total + int(ball). The int() matters because ball is text."] },
+    check: { inputs: ["W"], main: { vars: [{ name: "wickets", expect: 3 }, { name: "total", expect: 20 }], cases: [{ inputs: ["4"], vars: [{ name: "total", expect: 24 }, { name: "wickets", expect: 2 }] }] }, output: ["OUT!"] },
+    twist: { text: "When the ball is 6, also print SIX! (an if inside the else).", check: { main: { cases: [{ inputs: ["6"], output: ["SIX!"] }] } }, solution: null } },
+  { title: "Four, six or single?", story: "The commentator shouts something different for every kind of ball.",
+    watch: { code: ["ball = 6", "if ball == 4:", "    print(\"FOUR\")", "elif ball == 6:", "    print(\"SIX\")", "else:", "    print(ball, \"runs\")"], frames: () => [
+      F(0, { ball: 6 }, { ball: 6, changed: "ball" }),
+      F(1, { ball: 6 }, { note: "ball == 4? False. Skip that block." }),
+      F(3, { ball: 6 }, { note: "elif ball == 6? True!" }),
+      F(4, { ball: 6 }, { out: "SIX", note: "Python runs this block and skips everything below it, including else." })] },
+    predict: Q("ball = 6. Is ball == 4 or ball == 6 True or False?", ["True", "False", "Error"], 0, "ball == 6 is True, and or only needs one side True."),
+    plan: ["Read the ball with input()", "Check W first, then 4, then 6", "Use elif for each extra check", "else: print the runs"],
+    task: { text: "Read a ball. Print OUT for W, FOUR for 4, SIX for 6, and otherwise the runs with \" runs\" after, like \"2 runs\". The checker tries 6, W, 4 and 2.", inputs: ["6"], starter: `ball = input("Ball? ")
+# if / elif / else here
+`, solution: `ball = input("Ball? ")
+if ball == "W":
+    print("OUT")
+elif ball == "4":
+    print("FOUR")
+elif ball == "6":
+    print("SIX")
+else:
+    print(ball, "runs")
+`, hints: ["ball is text, so compare with \"4\" in quotes (or turn it into a number after checking for W).", "if ball == \"W\": ... elif ball == \"4\": ... elif ball == \"6\": ... else: print(ball, \"runs\")"] },
+    check: { inputs: ["6"], output: ["SIX"], main: { cases: [{ inputs: ["W"], output: ["OUT"] }, { inputs: ["4"], output: ["FOUR"] }, { inputs: ["2"], output: ["2 runs"] }] } },
+    twist: { text: "Also print BOUNDARY for a 4 or a 6, using or.", check: { main: { cases: [{ inputs: ["4"], output: ["BOUNDARY"] }] } }, solution: null } },
+  { title: "Store the whole over", story: "An over has 6 balls. Six separate variables would be messy. A list keeps them in one place, in order.",
+    watch: { code: ["over = [4, 1, 0, 6, 2, 1]", "print(over[0])", "print(over[3])", "print(len(over))"], frames: () => {
+      const fr = B.map((r, i) => F(0, { over: B.slice(0, i + 1) }, { ball: r, hl: { over: i }, changed: "over", note: i === 0 ? "Each ball drops into the next slot. Slot numbers (indexes) start at 0." : "Ball " + (i + 1) + " goes into slot " + i + "." }));
+      return fr.concat([F(1, { over: B }, { hl: { over: 0 }, out: "4", note: "over[0] is the first ball." }), F(2, { over: B }, { hl: { over: 3 }, out: "6", note: "over[3] is the 4th ball: slots 0, 1, 2, 3." }), F(3, { over: B }, { out: "6", note: "len(over) counts the items: 6." })]); } },
+    predict: Q("over = [2, 0, 4, 1, 6]. What is over[3]?", ["4", "1", "6"], 1, "Count from 0: over[0] is 2, [1] is 0, [2] is 4, [3] is 1."),
+    plan: ["Put the 6 balls in square brackets", "Store the list in over", "Find the index of the last ball", "Store that ball in last_ball"],
+    task: { text: "The over went 2, 0, 4, 1, 6, 1. Store it in a list, then pull out the last ball using an index.", starter: `# 1. Store 2, 0, 4, 1, 6, 1 in a list called over
+# 2. Make last_ball hold the last ball, using an index
+`, solution: `over = [2, 0, 4, 1, 6, 1]
+last_ball = over[5]
+print(last_ball)
+`, hints: ["A list uses square brackets and commas: over = [2, 0, ...].", "The last ball is at index 5, or use over[-1]."] },
+    check: { main: { vars: [{ name: "over", expect: [2, 0, 4, 1, 6, 1] }, { name: "last_ball", expect: 1 }] }, mustUse: [{ re: "over\\s*\\[", msg: "Get last_ball from the list with an index, like over[5], instead of typing 1." }] },
+    twist: { text: "The replay shows balls 3 and 4. Make middle hold them using slicing, like over[2:4].", check: { main: { vars: [{ name: "middle", expect: [4, 1] }] } }, solution: "\nmiddle = over[2:4]\n" } },
+  { title: "Last over: will India win?", story: "India need 12 off the last over. Your scoreboard sees each ball but can't add them up yet.",
+    watch: { code: ["balls = [4, 1, 0, 6, 2, 1]", "for run in balls:", "    print(run)"], frames: () => {
+      const fr = [F(0, { balls: B }, { note: "The over is ready in a list." })];
+      B.forEach((r, i) => { fr.push(F(1, { balls: B, run: r }, { hl: { balls: i }, ball: r, changed: "run", note: "Trip " + (i + 1) + ": the loop takes ball " + i + " and puts it in run." })); fr.push(F(2, { balls: B, run: r }, { hl: { balls: i }, out: String(r), note: "print(run) shows it, then back to the top for the next ball." })); });
+      fr.push(F(-1, { balls: B, run: 1 }, { note: "No balls left, so the loop stops by itself. It visited all 6, but nothing added them up yet." }));
+      return fr; } },
+    predict: Q("Balls are [4, 1, 0, 6, 2, 1]. If the loop adds each run to total, what is total after the 4th ball?", ["6", "11", "14"], 1, "4 + 1 + 0 + 6 = 11. Each ball adds to what's already in total."),
+    plan: ["Start total at 0", "Go through each ball with a for loop", "Add the ball to total", "After the loop, print total"],
+    task: { text: "Make the loop add every ball to total, so the scoreboard shows the score.", starter: `balls = [4, 1, 0, 6, 2, 1]
+total = 0
+for run in balls:
+    pass  # replace this line: add run to total
+
+print(total)
+`, solution: `balls = [4, 1, 0, 6, 2, 1]
+total = 0
+for run in balls:
+    total = total + run
+
+print(total)
+`, hints: ["total should grow by run on every trip round the loop.", "total = total + run"] },
+    check: { loop: { var: "total", label: "run", expect: [4, 5, 5, 11, 13, 14] }, main: { vars: [{ name: "total", expect: 14 }] }, output: ["14"], mustUse: [{ re: "for\\s+run\\s+in\\s+balls", msg: "Keep the loop line: for run in balls:" }] },
+    twist: { text: "Count the balls too: make balls_faced start at 0 and go up by 1 every ball.", check: { main: { vars: [{ name: "balls_faced", expect: 6 }] } }, solution: null },
+    board: { target: 12 } },
+  { title: "Chase it down", story: "India need 30 to win and score 8 an over. How many overs until they get there? You don't know in advance, so a for loop won't do.",
+    watch: { code: ["wickets = 0", "while wickets < 3:", "    wickets = wickets + 1", "    print(\"Wicket\", wickets)", "print(\"Bowlers win the spell!\")"], frames: () => {
+      const fr = [F(0, { wickets: 0 }, { changed: "wickets" })];
+      [1, 2, 3].forEach(w => { fr.push(F(1, { wickets: w - 1 }, { note: "Is wickets < 3? " + (w - 1) + " < 3 is True, so go inside." })); fr.push(F(2, { wickets: w }, { ball: "W", changed: "wickets" })); fr.push(F(3, { wickets: w }, { out: "Wicket " + w })); });
+      fr.push(F(1, { wickets: 3 }, { note: "Is 3 < 3? False. The loop stops." }));
+      fr.push(F(4, { wickets: 3 }, { out: "Bowlers win the spell!" }));
+      return fr; } },
+    predict: Q("runs = 0. while runs < 10: runs = runs + 4. What is runs at the end?", ["10", "12", "8"], 1, "0 → 4 → 8 → 12. At 12, runs < 10 is False, so it stops."),
+    plan: ["Start runs and overs at 0", "Repeat while runs is less than the target", "Inside: add 8 to runs and 1 to overs", "After the loop, print overs"],
+    task: { text: "India need 30. They score 8 per over. Use a while loop to count how many overs it takes to reach 30.", starter: `target = 30
+runs = 0
+overs = 0
+# while runs < target: ...
+
+print(overs, "overs")
+`, solution: `target = 30
+runs = 0
+overs = 0
+while runs < target:
+    runs = runs + 8
+    overs = overs + 1
+
+print(overs, "overs")
+`, hints: ["while runs < target: then two indented lines.", "Inside the loop: runs = runs + 8 and overs = overs + 1."] },
+    check: { loop: { var: "runs", label: "overs", expect: [8, 16, 24, 32] }, main: { vars: [{ name: "overs", expect: 4 }] }, mustUse: [{ re: "\\bwhile\\b", msg: "Use a while loop for this one." }] },
+    twist: { text: "Inside the loop, print each over like \"Over 1: 8\".", check: { output: ["Over 4: 32"] }, solution: null },
+    board: { target: 30 }, replay: (label) => ({ ball: 4, shout: "OVER " + label }) },
+  { title: "Build the over_total machine", story: "You keep writing the same adding loop. Wrap it in a function once, then use it for any over.",
+    watch: { code: ["def runs_from(fours, sixes):", "    return fours * 4 + sixes * 6", "", "score = runs_from(2, 1)", "print(score)"], frames: () => [
+      F(0, { runs_from: "<function>" }, { changed: "runs_from", note: "def builds a machine called runs_from. Nothing runs yet." }),
+      F(3, { runs_from: "<function>", "fours (inside)": 2, "sixes (inside)": 1 }, { ball: 4, changed: "fours (inside)", note: "runs_from(2, 1) calls it. 2 goes into fours, 1 goes into sixes." }),
+      F(1, { runs_from: "<function>", "fours (inside)": 2, "sixes (inside)": 1 }, { ball: 6, note: "Inside: 2 * 4 + 1 * 6 = 14. return sends 14 back out." }),
+      F(3, { runs_from: "<function>", score: 14 }, { changed: "score", shout: "14!", note: "The 14 lands in score. The inside boxes disappear." }),
+      F(4, { runs_from: "<function>", score: 14 }, { out: "14" })] },
+    predict: Q("def add_one(x): return x + 1. What is add_one(5)?", ["5", "6", "x + 1"], 1, "5 goes into x, then return gives back 5 + 1."),
+    plan: ["Define over_total(balls)", "Start total at 0 inside it", "Loop through balls, adding each one", "return total after the loop"],
+    task: { text: "Finish over_total(balls) so it gives back the total of any over. The checker tries it on several overs.", starter: `def over_total(balls):
+    total = 0
+    # add up every ball here
+    return total
+
+print(over_total([4, 1, 0, 6, 2, 1]))
+`, solution: `def over_total(balls):
+    total = 0
+    for run in balls:
+        total = total + run
+    return total
+
+print(over_total([4, 1, 0, 6, 2, 1]))
+`, hints: ["Use the same loop as before, inside the function, before return.", "Keep return total outside the loop (4 spaces in, not 8)."] },
+    check: { main: { tests: [{ expr: "over_total([4, 1, 0, 6, 2, 1])", expect: 14 }, { expr: "over_total([0, 0, 0, 0, 0, 0])", expect: 0 }, { expr: "over_total([6, 6, 6, 6, 6, 6])", expect: 36 }, { expr: "over_total([])", expect: 0 }] } },
+    diagnose: (bad) => bad.yours === 4 && bad.expect === 14 ? "It gave back only the first ball. Is return inside the loop? Move it out by 4 spaces." : "",
+    twist: { text: "Write over_wickets(balls) that returns how many \"W\" are in a list.", check: { main: { tests: [{ expr: "over_wickets([1, \"W\", 4, \"W\"])", expect: 2 }, { expr: "over_wickets([])", expect: 0 }] } }, solution: "\ndef over_wickets(balls):\n    return balls.count(\"W\")\n" } },
+  { title: "Simulate a ball", story: "Practice match! Let the computer bowl random balls so you can test your scoreboard.",
+    watch: { code: ["import random", "ball = random.choice([0, 1, 2, 4, 6, \"W\"])", "print(\"Ball:\", ball)"], frames: () => [
+      F(0, {}, { note: "import random brings in Python's chance tools." }),
+      F(1, { ball: 4 }, { ball: 4, dice: "4", changed: "ball", note: "random.choice picks one item from the list by chance. This time: 4." }),
+      F(2, { ball: 4 }, { out: "Ball: 4", note: "Run it again and you might get a 6, a W, anything in the list." })] },
+    predict: Q("random.randint(1, 6) can give...", ["Only 1 to 5", "Any whole number from 1 to 6", "Decimals like 3.5"], 1, "randint gives whole numbers and includes both ends."),
+    plan: ["import random", "Pick a ball with random.choice", "If it's W, runs is 0", "Otherwise runs is the ball"],
+    task: { text: "Bowl one random ball from [0, 1, 2, 4, 6, \"W\"] into ball. Then make runs hold 0 if it's a W, otherwise the ball.", starter: `# import, pick a random ball, then work out runs
+`, solution: `import random
+ball = random.choice([0, 1, 2, 4, 6, "W"])
+if ball == "W":
+    runs = 0
+else:
+    runs = ball
+print(ball, runs)
+`, hints: ["import random at the top, then ball = random.choice([...]).", "if ball == \"W\": runs = 0, else: runs = ball."] },
+    check: { main: { tests: [{ expr: "ball in [0, 1, 2, 4, 6, 'W']", show: "ball is a real ball", expect: true }, { expr: "runs == (0 if ball == 'W' else ball)", show: "runs matches ball", expect: true }] }, mustUse: [{ re: "random\\.choice", msg: "Use random.choice to pick the ball." }] },
+    twist: { text: "Bowl a whole over: make over a list of 6 random balls, using a for loop and append.", check: { main: { tests: [{ expr: "len(over) == 6 and all(b in [0, 1, 2, 4, 6, 'W'] for b in over)", show: "over has 6 real balls", expect: true }] } }, solution: "\nover = []\nfor i in range(6):\n    over.append(random.choice([0, 1, 2, 4, 6, \"W\"]))\n" } },
+  { title: "Match simulator", story: "Final challenge, from an empty file: a simulator that bowls random overs and keeps the score. Everything from Level 1 in one program.",
+    watch: { code: ["# 1. play_over(): 6 random balls", "# 2. over_score(over): add the runs, W counts 0", "# 3. play 3 overs with a loop", "# 4. print the total"], frames: () => [
+      F(0, {}, { note: "Start a blank file by writing your plan as comments." }),
+      F(1, {}, { ball: 6, note: "Then turn one comment into code, run it, and check it works." }),
+      F(2, {}, { ball: "W", note: "Then the next. Small steps beat writing everything at once." }),
+      F(3, {}, { shout: "YOUR TURN", note: "You know everything you need. Let's build it." })] },
+    predict: Q("You're stuck on a blank file. What's the best first move?", ["Write all the code at once", "Write the plan as comments", "Copy code from somewhere"], 1, "Plan first. Each comment becomes a small, easy piece of code."),
+    plan: ["Write play_over(): 6 random balls in a list", "Write over_score(over): add the runs, W counts as 0", "Loop 3 times, adding each over's score", "Print the final total"],
+    task: { text: "Write play_over() that returns a list of 6 random balls from [0, 1, 2, 4, 6, \"W\"], and over_score(over) that adds the runs (W counts 0). Then play 3 overs and print the total.", capstone: true, starter: "", solution: `import random
+
+def play_over():
+    over = []
+    for i in range(6):
+        over.append(random.choice([0, 1, 2, 4, 6, "W"]))
+    return over
+
+def over_score(over):
+    total = 0
+    for ball in over:
+        if ball != "W":
+            total = total + ball
+    return total
+
+total = 0
+for i in range(3):
+    total = total + over_score(play_over())
+print("Total:", total)
+`, hints: ["Use for i in range(6): with append() for play_over. range(6) repeats 6 times.", "In over_score, skip the W with if ball != \"W\":"] },
+    check: { main: { tests: [{ expr: "len(play_over())", show: "play_over() gives 6 balls", expect: 6 }, { expr: "all(b in [0, 1, 2, 4, 6, 'W'] for b in play_over())", show: "every ball is a real ball", expect: true }, { expr: "over_score([4, 'W', 6, 1, 0, 2])", expect: 13 }, { expr: "over_score(['W'] * 6)", expect: 0 }] }, output: ["Total"] },
+    twist: { text: "Write over_wickets(over) that counts the W's.", check: { main: { tests: [{ expr: "over_wickets(['W', 1, 'W'])", expect: 2 }] } }, solution: "\ndef over_wickets(over):\n    return over.count(\"W\")\n" } }
+  ] },
+
+quiz: { name: "Quiz Game", blurb: "Build a quiz show with scores and lives.", scene: "quiz", goal: "SCORE 40 · 4 / 5 RIGHT", goalText: "A full quiz game that asks questions, checks answers and keeps score.",
+  steps: [
+  { title: "Your first points", story: "Welcome to the quiz show! You got the first question right. The scoreboard needs to remember the score.",
+    watch: { code: ["score = 10", "print(score)", "score = 20", "print(score)"], frames: () => [
+      F(0, { score: 10 }, { ans: { pick: "B", ok: true }, pts: 10, changed: "score", note: "score = 10 makes a box called score and puts 10 inside." }),
+      F(1, { score: 10 }, { out: "10", note: "print(score) shows what's in the box." }),
+      F(2, { score: 20 }, { ans: { pick: "D", ok: true }, pts: 20, changed: "score", note: "Another right answer. score = 20 replaces the 10." }),
+      F(3, { score: 20 }, { out: "20", note: "A variable always holds its latest value." })] },
+    predict: Q("score = 10, then score = score + 5. What does print(score) show?", ["10", "15", "105"], 1, "score + 5 takes the 10 and adds 5, so the box now holds 15."),
+    plan: ["Make player hold \"Priya\"", "Make score hold 30", "Print player", "Print score"],
+    task: { text: "A new player, Priya, has 30 points. Store her name and score, then print both.", starter: `# 1. Make a variable called player that holds "Priya"
+# 2. Make a variable called score that holds 30
+# 3. Print player, then print score
+`, solution: `player = "Priya"
+score = 30
+print(player)
+print(score)
+`, hints: ["A variable is made with name = value.", "player = \"Priya\" (quotes for text), score = 30 (no quotes for numbers)."] },
+    check: { main: { vars: [{ name: "player", expect: "Priya" }, { name: "score", expect: 30 }] }, output: ["Priya", "30"] },
+    twist: { text: "Double points round! Make bonus hold score * 2.", check: { main: { vars: [{ name: "bonus", expect: 60 }] } }, solution: "\nbonus = score * 2\n" } },
+  { title: "Bonus round maths", story: "There are 20 questions. Priya got 17 right. Work out her percentage for the results screen.",
+    watch: { code: ["right = 7", "points = right * 10", "bonus = points // 4", "print(points + bonus)"], frames: () => [
+      F(0, { right: 7 }, { changed: "right" }),
+      F(1, { right: 7, points: 70 }, { pts: 70, changed: "points", note: "* multiplies: 7 right answers × 10 points each." }),
+      F(2, { right: 7, points: 70, bonus: 17 }, { changed: "bonus", note: "70 // 4 = 17. // divides and drops the decimal (17.5 → 17)." }),
+      F(3, { right: 7, points: 70, bonus: 17 }, { out: "87", pts: 87, shout: "87 POINTS" })] },
+    predict: Q("What does 17 % 5 give?", ["3", "2", "3.4"], 1, "% gives the remainder: 17 = 3 × 5 + 2."),
+    plan: ["Divide right by total", "Multiply by 100", "Round to 1 decimal", "Store it in percent"],
+    task: { text: "Make percent hold Priya's score as a percentage, rounded to 1 decimal.", starter: `right = 17
+total = 20
+# make percent here
+`, solution: `right = 17
+total = 20
+percent = round(right / total * 100, 1)
+print(percent)
+`, hints: ["A percentage is right / total × 100.", "percent = round(right / total * 100, 1)"] },
+    check: { main: { vars: [{ name: "percent", expect: 85.0 }] } },
+    twist: { text: "Make wrong hold how many she got wrong.", check: { main: { vars: [{ name: "wrong", expect: 3 }] } }, solution: "\nwrong = total - right\n" } },
+  { title: "Show the question", story: "The quiz screen shows the question number and text in capitals. Build that text.",
+    watch: { code: ["q = \"what is the capital of india?\"", "print(q.capitalize())", "print(f\"Q1: {q.upper()}\")"], frames: () => [
+      F(0, { q: "what is the capital of india?" }, { q: "what is the capital of india?", changed: "q", note: "A string is text in quotes." }),
+      F(1, { q: "what is the capital of india?" }, { out: "What is the capital of india?", note: ".capitalize() makes the first letter a capital." }),
+      F(2, { q: "what is the capital of india?" }, { out: "Q1: WHAT IS THE CAPITAL OF INDIA?", q: "Q1: WHAT IS THE CAPITAL OF INDIA?", note: "An f-string fills in anything inside { }. Here it's q.upper()." })] },
+    predict: Q("What is \"quiz\"[1:3]?", ["ui", "qu", "uiz"], 0, "Slice from index 1 up to, but not including, 3: u and i."),
+    plan: ["Make the question capitals with .upper()", "Start the text with Q and the number", "Put them together with an f-string", "Store it in title"],
+    task: { text: "Make title hold \"Q3: WHAT IS 7 X 8?\" using num, q, .upper() and an f-string.", starter: `num = 3
+q = "what is 7 x 8?"
+# make title here
+`, solution: `num = 3
+q = "what is 7 x 8?"
+title = f"Q{num}: {q.upper()}"
+print(title)
+`, hints: ["An f-string: f\"Q{num}: ...\"", "title = f\"Q{num}: {q.upper()}\""] },
+    check: { main: { vars: [{ name: "title", expect: "Q3: WHAT IS 7 X 8?" }] }, mustUse: [{ re: "upper", msg: "Use .upper() instead of typing capitals." }] },
+    twist: { text: "Make short hold the first 7 characters of q, using slicing.", check: { main: { vars: [{ name: "short", expect: "what is" }] } }, solution: "\nshort = q[0:7]\n" } },
+  { title: "Ask the player", story: "A quiz has to actually ask! input() lets the player type an answer.",
+    watch: { code: ["answer = input(\"Capital of India? \")", "print(\"You said:\", answer)"], frames: () => [
+      F(0, { answer: "Delhi" }, { q: "Capital of India?", typed: "Delhi", out: "Capital of India? Delhi", changed: "answer", note: "input() shows the question and waits. The player types Delhi." }),
+      F(1, { answer: "Delhi" }, { out: "You said: Delhi", note: "Whatever they typed is now in answer, as text." })] },
+    predict: Q("The player types 12. What does input() give back?", ["The number 12", "The text \"12\"", "Nothing"], 1, "input() always gives text. Use int() if you need a number."),
+    plan: ["Ask the player's name with input()", "Ask \"What is 3 x 4?\" with input()", "Turn the answer into a number with int()", "Print the name and answer together"],
+    task: { text: "Ask the player's name, then ask \"What is 3 x 4?\". Turn the answer into a number and print \"Priya answered 12\". (The player types Priya, then 12.)", inputs: ["Priya", "12"], starter: `# ask two questions, then print the line
+`, solution: `name = input("Name? ")
+answer = int(input("What is 3 x 4? "))
+print(name, "answered", answer)
+`, hints: ["Two input() calls: one for the name, one for the answer.", "answer = int(input(\"What is 3 x 4? \")), then print(name, \"answered\", answer)."] },
+    check: { inputs: ["Priya", "12"], output: ["Priya answered 12"], main: { cases: [{ inputs: ["Arjun", "11"], output: ["Arjun answered 11"] }] }, mustUse: [{ re: "int\\(", msg: "Turn the answer into a number with int()." }] },
+    twist: { text: "Make doubled hold the answer times 2.", check: { main: { vars: [{ name: "doubled", expect: 24 }] } }, solution: "\ndoubled = answer * 2\n" } },
+  { title: "The quiz crashed!", story: "The quiz crashes right before the results screen. Read the error messages and fix it.",
+    watch: { code: ["score = 10", "print(\"Score: \" + score)"], frames: () => [
+      F(0, { score: 10 }, { changed: "score" }),
+      F(1, { score: 10 }, { crash: true, shout: "CRASH!", out: "Traceback (most recent call last):\n  File \"quiz.py\", line 2, in <module>\n    print(\"Score: \" + score)\nTypeError: can only concatenate str (not \"int\") to str", note: "A traceback. Read it from the bottom up." }),
+      F(1, { score: 10 }, { note: "Last line: TypeError. You can't glue text (str) and a number (int) with +." }),
+      F(1, { score: 10 }, { note: "Line 2 is the problem. Fix: \"Score: \" + str(score), or use an f-string." })] },
+    predict: Q("TypeError: can only concatenate str (not \"int\") to str. What does it mean?", ["You glued text and a number", "A name is misspelled", "A colon is missing"], 0, "Concatenate means glue. Turn the number into text first with str()."),
+    plan: ["Run the code", "Read the last line of the error", "Fix the line it names", "Run again until it works"],
+    task: { text: "This code has 2 bugs. Run it, read each error, fix it, and run again until it prints both lines.", starter: `player = "Priya"
+right = 8
+points = right * 10
+print("Points: " + points)
+print("Well done, " + playr)
+`, solution: `player = "Priya"
+right = 8
+points = right * 10
+print("Points: " + str(points))
+print("Well done, " + player)
+`, hints: ["Line 4: a TypeError. Wrap points in str().", "Line 5: a NameError. A name is misspelled."] },
+    check: { main: {}, output: ["Points: 80", "Well done, Priya"] },
+    twist: { text: "Add this line at the end and fix it: print(\"Per question: \" + points / right). It should print Per question: 10.0.", check: { output: ["Per question: 10.0"] }, solution: "\nprint(\"Per question: \" + str(points / right))\n" } },
+  { title: "Right or wrong?", story: "The quiz has to check each answer and react: points for right, a groan for wrong.",
+    watch: { code: ["answer = \"Delhi\"", "if answer == \"Delhi\":", "    print(\"Correct!\")", "else:", "    print(\"Wrong!\")"], frames: () => [
+      F(0, { answer: "Delhi" }, { q: "Capital of India?", typed: "Delhi", changed: "answer" }),
+      F(1, { answer: "Delhi" }, { note: "Is answer == \"Delhi\"? True, so the if block runs." }),
+      F(2, { answer: "Delhi" }, { out: "Correct!", ans: { pick: "A", ok: true } }),
+      F(-1, { answer: "Delhi" }, { note: "If they'd typed Mumbai, the condition would be False and only else would run." })] },
+    predict: Q("answer = \"delhi\". Is answer == \"Delhi\" True?", ["True", "False"], 1, "Capitals matter! \"delhi\" and \"Delhi\" are different strings."),
+    plan: ["Ask the question with input()", "Check if the answer is \"Paris\"", "If yes: add 10 to score, print Correct!", "Otherwise: print Wrong! It was Paris"],
+    task: { text: "Ask \"Capital of France?\". If the answer is Paris, add 10 to score and print Correct!. Otherwise print \"Wrong! It was Paris\". The checker tries Paris and London.", inputs: ["Paris"], starter: `score = 0
+answer = input("Capital of France? ")
+# your if / else here
+`, solution: `score = 0
+answer = input("Capital of France? ")
+if answer == "Paris":
+    score = score + 10
+    print("Correct!")
+else:
+    print("Wrong! It was Paris")
+`, hints: ["if answer == \"Paris\": with two indented lines, then else:", "In the if: score = score + 10 and print(\"Correct!\")."] },
+    check: { inputs: ["Paris"], output: ["Correct!"], main: { vars: [{ name: "score", expect: 10 }], cases: [{ inputs: ["London"], vars: [{ name: "score", expect: 0 }], output: ["Wrong! It was Paris"] }] } },
+    twist: { text: "Accept \"paris\" too (any capitals), using .lower() or .title().", check: { main: { cases: [{ inputs: ["paris"], vars: [{ name: "score", expect: 10 }] }] } }, solution: null } },
+  { title: "Gold, silver or bronze", story: "At the end the quiz awards a medal. More than two choices, so if and else aren't enough.",
+    watch: { code: ["score = 85", "if score >= 90:", "    print(\"Gold\")", "elif score >= 70:", "    print(\"Silver\")", "else:", "    print(\"Bronze\")"], frames: () => [
+      F(0, { score: 85 }, { pts: 85, changed: "score" }),
+      F(1, { score: 85 }, { note: "85 >= 90? False. Skip." }),
+      F(3, { score: 85 }, { note: "elif 85 >= 70? True!" }),
+      F(4, { score: 85 }, { out: "Silver", shout: "SILVER", note: "Only this block runs. else is skipped." })] },
+    predict: Q("score = 70. With the same code, what prints?", ["Gold", "Silver", "Bronze"], 1, "70 >= 90 is False, but 70 >= 70 is True: Silver."),
+    plan: ["Read the score and turn it into a number", "Check the biggest score first", "Use elif for each smaller medal", "else: TRY AGAIN"],
+    task: { text: "Read a score. Print GOLD for 90 or more, SILVER for 70 or more, BRONZE for 40 or more, otherwise TRY AGAIN. The checker tries 85, 95, 40 and 10.", inputs: ["85"], starter: `score = int(input("Score? "))
+# if / elif / else here
+`, solution: `score = int(input("Score? "))
+if score >= 90:
+    print("GOLD")
+elif score >= 70:
+    print("SILVER")
+elif score >= 40:
+    print("BRONZE")
+else:
+    print("TRY AGAIN")
+`, hints: ["Check from the top: if score >= 90 first.", "if ... elif score >= 70: ... elif score >= 40: ... else: ..."] },
+    check: { inputs: ["85"], output: ["SILVER"], main: { cases: [{ inputs: ["95"], output: ["GOLD"] }, { inputs: ["40"], output: ["BRONZE"] }, { inputs: ["10"], output: ["TRY AGAIN"] }] } },
+    twist: { text: "Also print WOW when the score is 0 or 100, using or.", check: { main: { cases: [{ inputs: ["100"], output: ["WOW"] }] } }, solution: null } },
+  { title: "The question bank", story: "A quiz has many questions and answers. Keep them in lists instead of dozens of variables.",
+    watch: { code: ["answers = [\"Delhi\", \"56\", \"Jupiter\"]", "print(answers[0])", "print(answers[2])", "print(len(answers))"], frames: () => {
+      const a = ["Delhi", "56", "Jupiter"];
+      return [F(0, { answers: a }, { changed: "answers", q: "3 answers stored", note: "One list holds all the answers, in order. Slots start at 0." }),
+        F(1, { answers: a }, { hl: { answers: 0 }, out: "Delhi" }),
+        F(2, { answers: a }, { hl: { answers: 2 }, out: "Jupiter", note: "answers[2] is the third one." }),
+        F(3, { answers: a }, { out: "3", note: "len() counts the items." })]; } },
+    predict: Q("answers = [\"B\", \"A\", \"D\", \"C\"]. What is answers[2]?", ["A", "D", "C"], 1, "Count from 0: [0] is B, [1] is A, [2] is D."),
+    plan: ["Put the 3 answers in a list called answers", "Find the index of the last answer", "Store it in last", "Store len(answers) in count"],
+    task: { text: "Store the answers \"Delhi\", \"56\", \"Jupiter\" in a list called answers. Make last hold the last one using an index, and count hold how many there are.", starter: `# answers, last, count
+`, solution: `answers = ["Delhi", "56", "Jupiter"]
+last = answers[-1]
+count = len(answers)
+`, hints: ["answers = [\"Delhi\", \"56\", \"Jupiter\"]", "last = answers[2] or answers[-1], count = len(answers)"] },
+    check: { main: { vars: [{ name: "answers", expect: ["Delhi", "56", "Jupiter"] }, { name: "last", expect: "Jupiter" }, { name: "count", expect: 3 }] }, mustUse: [{ re: "answers\\s*\\[", msg: "Take last from the list with an index." }] },
+    twist: { text: "Make first_two hold the first two answers, using slicing [0:2].", check: { main: { vars: [{ name: "first_two", expect: ["Delhi", "56"] }] } }, solution: "\nfirst_two = answers[0:2]\n" } },
+  { title: "Add up the round", story: "The round is over. Each question gave 10 or 0 points. Add them up for the final score.",
+    watch: { code: ["points = [10, 0, 10, 10]", "for p in points:", "    print(p)"], frames: () => {
+      const P = [10, 0, 10, 10], fr = [F(0, { points: P }, { note: "Points from each question, in a list." })];
+      P.forEach((p, i) => { fr.push(F(1, { points: P, p }, { hl: { points: i }, ans: { pick: "ABCD"[i], ok: p > 0 }, changed: "p", note: "Trip " + (i + 1) + ": the loop puts the next item in p." })); fr.push(F(2, { points: P, p }, { hl: { points: i }, out: String(p) })); });
+      fr.push(F(-1, { points: P, p: 10 }, { note: "The loop visited every question. Nothing added them up yet: that's your job." }));
+      return fr; } },
+    predict: Q("points = [10, 0, 10]. If a loop adds each one to total, what is total at the end?", ["10", "20", "30"], 1, "10 + 0 + 10 = 20."),
+    plan: ["Start total at 0", "Go through each item in points", "Add it to total", "Print total after the loop"],
+    task: { text: "Make the loop add every question's points to total.", starter: `points = [10, 0, 10, 10, 0, 10]
+total = 0
+for p in points:
+    pass  # replace this line: add p to total
+
+print(total)
+`, solution: `points = [10, 0, 10, 10, 0, 10]
+total = 0
+for p in points:
+    total = total + p
+
+print(total)
+`, hints: ["total should grow by p on each trip.", "total = total + p"] },
+    check: { loop: { var: "total", label: "p", expect: [10, 10, 20, 30, 30, 40] }, main: { vars: [{ name: "total", expect: 40 }] }, output: ["40"], mustUse: [{ re: "for\\s+p\\s+in\\s+points", msg: "Keep the loop line: for p in points:" }] },
+    twist: { text: "Count the right answers too: make right go up by 1 for every 10.", check: { main: { vars: [{ name: "right", expect: 4 }] } }, solution: null },
+    board: { target: 40 } },
+  { title: "Keep asking until it's right", story: "The bonus question keeps coming back until the player gets it. You can't know how many tries in advance.",
+    watch: { code: ["lives = 3", "while lives > 0:", "    print(\"Lives:\", lives)", "    lives = lives - 1", "print(\"Game over\")"], frames: () => {
+      const fr = [F(0, { lives: 3 }, { changed: "lives" })];
+      [3, 2, 1].forEach(l => { fr.push(F(1, { lives: l }, { note: "lives > 0? " + l + " > 0 is True, so go inside." })); fr.push(F(2, { lives: l }, { out: "Lives: " + l })); fr.push(F(3, { lives: l - 1 }, { ans: { pick: "C", ok: false }, changed: "lives" })); });
+      fr.push(F(1, { lives: 0 }, { note: "0 > 0 is False. The loop stops." }));
+      fr.push(F(4, { lives: 0 }, { out: "Game over", shout: "GAME OVER" }));
+      return fr; } },
+    predict: Q("runs = 0. while runs < 10: runs = runs + 4. What is runs at the end?", ["10", "12", "8"], 1, "0 → 4 → 8 → 12, then 12 < 10 is False."),
+    plan: ["Start answer as empty and tries at 0", "Repeat while answer is not \"15\"", "Inside: ask again and add 1 to tries", "After the loop, print the tries"],
+    task: { text: "Keep asking \"What is 7 + 8?\" until the player types 15. Count the tries in tries. (The player types 14, 16, then 15.)", inputs: ["14", "16", "15"], starter: `answer = ""
+tries = 0
+# keep asking until answer is "15"
+
+print("Got it in", tries, "tries")
+`, solution: `answer = ""
+tries = 0
+while answer != "15":
+    answer = input("What is 7 + 8? ")
+    tries = tries + 1
+
+print("Got it in", tries, "tries")
+`, hints: ["while answer != \"15\": (!= means \"is not equal\").", "Inside: answer = input(...) and tries = tries + 1."] },
+    check: { inputs: ["14", "16", "15"], loop: { var: "tries", label: "answer", expect: [1, 2, 3] }, main: { vars: [{ name: "tries", expect: 3 }] }, mustUse: [{ re: "\\bwhile\\b", msg: "Use a while loop." }] },
+    twist: { text: "Stop after 5 tries even if they never get it, using and.", check: { main: { cases: [{ inputs: ["1", "1", "1", "1", "1", "1", "1"], vars: [{ name: "tries", expect: 5 }] }] } }, solution: null },
+    board: { target: 3 }, replay: (label) => ({ q: "What is 7 + 8?", typed: String(label), ans: { pick: "B", ok: label === "15" } }) },
+  { title: "The answer-checker machine", story: "Every question needs the same check. Build it once as a function and reuse it.",
+    watch: { code: ["def points_for(answer, right):", "    if answer == right:", "        return 10", "    return 0", "", "print(points_for(\"Delhi\", \"Delhi\"))"], frames: () => [
+      F(0, { points_for: "<function>" }, { changed: "points_for", note: "def builds a machine. Nothing runs yet." }),
+      F(5, { points_for: "<function>", "answer (inside)": "Delhi", "right (inside)": "Delhi" }, { changed: "answer (inside)", note: "Calling it: \"Delhi\" goes into answer, \"Delhi\" into right." }),
+      F(1, { points_for: "<function>", "answer (inside)": "Delhi", "right (inside)": "Delhi" }, { note: "They're equal..." }),
+      F(2, { points_for: "<function>" }, { ans: { pick: "A", ok: true }, pts: 10, note: "...so return 10 sends 10 back out." }),
+      F(5, { points_for: "<function>" }, { out: "10" })] },
+    predict: Q("def add_one(x): return x + 1. What is add_one(5)?", ["5", "6", "x + 1"], 1, "5 goes in as x, and 5 + 1 comes back out."),
+    plan: ["Define check(answer, right)", "Compare them in lower case", "return 10 if they match", "Otherwise return 0"],
+    task: { text: "Write check(answer, right) that returns 10 if answer equals right (ignoring capitals), otherwise 0.", starter: `def check(answer, right):
+    pass  # return 10 or 0
+`, solution: `def check(answer, right):
+    if answer.lower() == right.lower():
+        return 10
+    return 0
+`, hints: ["answer.lower() == right.lower() compares without caring about capitals.", "if they match: return 10. After the if: return 0."] },
+    check: { main: { tests: [{ expr: "check('Paris', 'Paris')", expect: 10 }, { expr: "check('paris', 'Paris')", expect: 10 }, { expr: "check('Rome', 'Paris')", expect: 0 }] } },
+    twist: { text: "Write grade(score) that returns \"PASS\" for 50 or more, else \"FAIL\".", check: { main: { tests: [{ expr: "grade(50)", expect: "PASS" }, { expr: "grade(49)", expect: "FAIL" }] } }, solution: "\ndef grade(score):\n    return \"PASS\" if score >= 50 else \"FAIL\"\n" } },
+  { title: "Shuffle the questions", story: "If questions always come in the same order, players memorise them. Add some chance.",
+    watch: { code: ["import random", "questions = [\"Q1\", \"Q2\", \"Q3\"]", "q = random.choice(questions)", "print(q)"], frames: () => [
+      F(0, {}, { note: "import random brings in Python's chance tools." }),
+      F(1, { questions: ["Q1", "Q2", "Q3"] }, { changed: "questions" }),
+      F(2, { questions: ["Q1", "Q2", "Q3"], q: "Q2" }, { hl: { questions: 1 }, dice: "Q2", changed: "q", note: "random.choice picks one by chance. This time: Q2." }),
+      F(3, { questions: ["Q1", "Q2", "Q3"], q: "Q2" }, { out: "Q2", q: "Q2", note: "Next run it could be Q1 or Q3." })] },
+    predict: Q("random.randint(1, 6) can give...", ["Only 1 to 5", "Any whole number from 1 to 6", "Decimals like 3.5"], 1, "Whole numbers, including both ends."),
+    plan: ["import random", "Pick a random question into q", "Pick a random bonus from 1 to 5 into num", "Print both"],
+    task: { text: "Pick a random question from the list into q, and a random bonus from 1 to 5 into num, using randint.", starter: `questions = ["Capital of India?", "7 x 8?", "Largest planet?"]
+# import random, then pick q and num
+`, solution: `import random
+questions = ["Capital of India?", "7 x 8?", "Largest planet?"]
+q = random.choice(questions)
+num = random.randint(1, 5)
+print(q, num)
+`, hints: ["import random goes at the top of the file.", "q = random.choice(questions) and num = random.randint(1, 5)"] },
+    check: { main: { tests: [{ expr: "q in questions", show: "q is one of the questions", expect: true }, { expr: "1 <= num <= 5", show: "num is 1 to 5", expect: true }] }, mustUse: [{ re: "randint", msg: "Use random.randint for num." }] },
+    twist: { text: "Shuffle the whole list with random.shuffle(questions).", check: { main: { tests: [{ expr: "sorted(questions) == sorted(['Capital of India?', '7 x 8?', 'Largest planet?'])", show: "still the same 3 questions", expect: true }] }, mustUse: [{ re: "shuffle", msg: "Use random.shuffle(questions)." }] }, solution: "\nrandom.shuffle(questions)\n" } },
+  { title: "Build the full quiz game", story: "Final challenge, from an empty file: a real quiz game that asks, checks, scores and reports. Everything from Level 1 in one program.",
+    watch: { code: ["# 1. play(questions, answers)", "# 2. loop through each question", "# 3. ask, check, add points", "# 4. return the score"], frames: () => [
+      F(0, {}, { note: "Start a blank file by writing your plan as comments." }),
+      F(1, {}, { q: "Capital of India?", note: "Then turn one comment into code, run it, check it." }),
+      F(2, {}, { ans: { pick: "A", ok: true }, note: "Then the next piece. Small steps beat writing it all at once." }),
+      F(3, {}, { shout: "YOUR TURN", note: "You know everything you need." })] },
+    predict: Q("You're stuck on a blank file. What's the best first move?", ["Write all the code at once", "Write the plan as comments", "Copy code from somewhere"], 1, "Plan first. Each comment becomes a small piece of code."),
+    plan: ["Define play(questions, answers) and start score at 0", "Loop through the questions with their index", "Ask with input(), compare ignoring capitals", "Add 10 and print Correct!, or print Wrong!, then return score"],
+    task: { text: "Write play(questions, answers): ask every question with input(), give 10 points for each right answer (ignore capitals), print Correct! or Wrong!, and return the score.", capstone: true, starter: "", solution: `def play(questions, answers):
+    score = 0
+    for i in range(len(questions)):
+        answer = input(questions[i] + " ")
+        if answer.lower() == answers[i].lower():
+            score = score + 10
+            print("Correct!")
+        else:
+            print("Wrong!")
+    return score
+`, hints: ["for i in range(len(questions)): gives you 0, 1, 2... so questions[i] and answers[i] line up.", "Compare with answer.lower() == answers[i].lower()."] },
+    check: { main: { tests: [
+      { expr: "play(['Capital of India?', '7 x 8?'], ['Delhi', '56'])", inputs: ["delhi", "55"], show: "player types delhi, 55", expect: 10, output: ["Correct!", "Wrong!"] },
+      { expr: "play(['Capital of India?', '7 x 8?'], ['Delhi', '56'])", inputs: ["Delhi", "56"], show: "player types Delhi, 56", expect: 20 },
+      { expr: "play([], [])", show: "an empty quiz", expect: 0 }] } },
+    twist: { text: "Add lives: stop asking after 2 wrong answers.", check: { main: { tests: [{ expr: "play(['a', 'b', 'c'], ['1', '2', '3'])", inputs: ["x", "y", "3"], show: "2 wrong answers, then stop", expect: 0 }] } }, solution: null } }
+  ] }
+};
+
+/* ---------------- grading ---------------- */
+function pyRepr(v) {
+  if (v === MISSING) return "not made";
+  if (v === null || v === undefined) return "None";
+  if (v === true) return "True";
+  if (v === false) return "False";
+  if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Math.round(v * 1e6) / 1e6);
+  if (typeof v === "string") return v.startsWith("<function") ? v : JSON.stringify(v);
+  if (Array.isArray(v)) return "[" + v.map(pyRepr).join(", ") + "]";
+  if (typeof v === "object") return "{" + Object.keys(v).map(k => JSON.stringify(k) + ": " + pyRepr(v[k])).join(", ") + "}";
+  return String(v);
+}
+function same(a, b) {
+  if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) < 1e-6;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => same(x, b[i]));
+  if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
+    const ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every(k => same(a[k], b[k]));
+  }
+  return a === b;
+}
+function friendlyError(e) {
+  const at = e.line ? " (line " + e.line + ")" : "";
+  const m = e.msg || "";
+  switch (e.type) {
+    case "NameError": { const n = (m.match(/'([^']+)'/) || [])[1] || "a name"; return "NameError" + at + ": Python doesn't know " + n + ". Check the spelling: names must match exactly, and a variable has to be made before it's used."; }
+    case "SyntaxError": return "SyntaxError" + at + ": Python couldn't read this line (" + m + "). Check colons at the end of if / for / while / def lines, brackets and quotes.";
+    case "IndentationError": return "IndentationError" + at + ": the spacing is off (" + m + "). Lines inside a loop, if or def need 4 more spaces than the line above.";
+    case "TypeError": return "TypeError" + at + ": " + m + ". You may be mixing text and numbers: use int() or str() to convert.";
+    case "ValueError": return "ValueError" + at + ": " + m + ". int() can only turn number-looking text into a number.";
+    case "IndexError": return "IndexError" + at + ": that slot doesn't exist. A list of 6 has slots 0 to 5.";
+    case "ZeroDivisionError": return "ZeroDivisionError" + at + ": you can't divide by zero.";
+    case "EOFError": return "Your code asked for input more times than the user typed" + at + ". Check how many input() calls run.";
+    case "TooLong": return "Your code ran for too long. Does a loop never end? Make sure something inside it changes.";
+    default: return e.type + at + ": " + m;
+  }
+}
+function gradeSet(spec, got, stdout, src) {
+  spec = spec || {};
+  const m = spec.main || {};
+  const vars = (m.vars || []).map((v, i) => { const yours = got && got.vars ? got.vars[i] : MISSING; return { name: v.name, yours, expect: v.expect, ok: same(yours, v.expect) }; });
+  const tests = (m.tests || []).map((t, i) => {
+    const r = got && got.tests ? got.tests[i] : null;
+    const err = r && r.error ? r.error : null, yours = r && !err ? r.value : undefined;
+    const outOk = (t.output || []).every(s => r && r.out && r.out.indexOf(s) >= 0);
+    return { i, expr: t.expr, show: t.show || t.expr, yours, err, expect: t.expect, ok: !err && !!r && same(yours, t.expect) && outOk, outMiss: !outOk ? (t.output || []).find(s => !(r && r.out && r.out.indexOf(s) >= 0)) : null };
+  });
+  const cases = (m.cases || []).map((c, i) => {
+    const r = got && got.cases ? got.cases[i] : null;
+    const vs = (c.vars || []).map((v, k) => { const yours = r && r.vars ? r.vars[k] : MISSING; return { name: v.name, yours, expect: v.expect, ok: same(yours, v.expect) }; });
+    const outMiss = (c.output || []).find(s => !(r && r.stdout && r.stdout.indexOf(s) >= 0));
+    return { typed: (c.inputs || []).join(", "), vars: vs, output: c.output || [], stdout: r ? r.stdout : "", err: r && r.error ? r.error : null, outMiss, ok: !!r && !r.error && vs.every(x => x.ok) && !outMiss };
+  });
+  const outputs = (spec.output || []).map(s => ({ text: s, ok: (stdout || "").indexOf(s) >= 0 }));
+  const uses = (spec.mustUse || []).map(u => ({ msg: u.msg, ok: new RegExp(u.re).test(src) }));
+  const ok = vars.every(x => x.ok) && tests.every(x => x.ok) && cases.every(x => x.ok) && outputs.every(x => x.ok) && uses.every(x => x.ok);
+  return { vars, tests, cases, outputs, uses, ok };
+}
+function coachFor(g, diagnose) {
+  const bu = g.uses.find(x => !x.ok); if (bu) return bu.msg;
+  const bv = g.vars.find(x => !x.ok);
+  if (bv) return bv.yours === MISSING ? "You haven't made a variable called " + bv.name + " yet. Names must match exactly." : bv.name + " should be " + pyRepr(bv.expect) + ", but yours is " + pyRepr(bv.yours) + ".";
+  const bt = g.tests.find(x => !x.ok);
+  if (bt) {
+    const tip = diagnose ? diagnose(bt) : "";
+    const fname = (bt.expr.match(/^\(?([A-Za-z_]\w*)\(/) || [])[1];
+    if (bt.err && fname && bt.err.indexOf("NameError: name '" + fname + "'") === 0) return "You haven't written a function called " + fname + " yet. Start with: def " + fname + "(...):";
+    if (bt.err) return "For " + bt.show + ", your code crashed: " + bt.err + ". " + tip;
+    if (bt.outMiss && same(bt.yours, bt.expect)) return "For " + bt.show + ", the result is right, but it should also print " + bt.outMiss + ".";
+    return "For " + bt.show + ", your code gave " + pyRepr(bt.yours) + " but should give " + pyRepr(bt.expect) + ". " + (tip || (bt.yours === null ? "It gave back None: is there a return line, or is pass still there?" : ""));
+  }
+  const bc = g.cases.find(x => !x.ok);
+  if (bc) {
+    if (bc.err) return "When the user typed " + bc.typed + ", your code crashed. " + friendlyError(bc.err);
+    const v = bc.vars.find(x => !x.ok);
+    if (v) return "When the user typed " + bc.typed + ", " + v.name + " should be " + pyRepr(v.expect) + ", but yours is " + pyRepr(v.yours) + ".";
+    return "When the user typed " + bc.typed + ", your code should print " + bc.outMiss + (bc.stdout ? ", but it printed: " + bc.stdout.trim().split("\n").slice(-2).join(" / ") : ", but it printed nothing") + ".";
+  }
+  const bo = g.outputs.find(x => !x.ok); if (bo) return "Almost: your code should print " + bo.text + ".";
+  return "";
+}
+function notCode(src, err) {
+  const lines = (src || "").split("\n").filter(l => l.trim() && !l.trim().startsWith("#"));
+  if (!lines.length) return "Your code is empty, or only has # notes. Turn the first step of your plan into a line of Python. Stuck? Press Hint.";
+  if (!err || ["SyntaxError", "IndentationError"].indexOf(err.type) < 0) return "";
+  const bad = lines[(err.line || 1) - 1 - (src.split("\n").slice(0, (err.line || 1) - 1).filter(l => !l.trim() || l.trim().startsWith("#")).length)] || lines[0];
+  const noQuotes = bad.replace(/(["'])(?:\\.|(?!\1).)*\1/g, "");
+  const words = noQuotes.trim().split(/\s+/);
+  const plain = /[^\x00-\x7F]/.test(noQuotes) || (words.length >= 3 && !/[=()\[\]:+\-*\/<>]/.test(noQuotes)) || /^(i|i'm|im|what|how|why|help|idk|don't|dont|please|can)\b/i.test(bad.trim());
+  return plain ? "Line " + (err.line || 1) + " looks like plain words, not Python, so Python can't read it. Python only understands code. If it's a note for yourself, start the line with #. Stuck? Press Hint." : "";
+}
+function grade(item, res, src) {
+  const c = item.check;
+  const out = { ok: false, error: null, loopRows: [], firstWrong: -1, main: null, twist: null, twistOk: false, coach: "", stdout: res.stdout || "" };
+  if (c.loop) {
+    out.loopRows = c.loop.expect.map((e, i) => { const it = res.iters && res.iters[i]; return { n: i + 1, label: it ? it.label : null, yours: it ? it.val : null, expect: e, done: !!it, ok: !!it && same(it.val, e) }; });
+    out.firstWrong = out.loopRows.findIndex(r => r.done && !r.ok);
+  }
+  if (res.error) { out.error = res.error; out.coach = notCode(src, res.error) || friendlyError(res.error); return out; }
+  const nc = notCode(src, null); if (nc) { out.coach = nc; out.main = gradeSet(c, {}, res.stdout, src); return out; }
+  out.main = gradeSet(c, { vars: res.main && res.main.vars, tests: res.main && res.main.tests, cases: res.cases }, res.stdout, src);
+  if (item.twist) out.twist = gradeSet(item.twist.check, { vars: res.twist && res.twist.vars, tests: res.twist && res.twist.tests, cases: res.tcases }, res.stdout, src);
+  const loopOk = !c.loop || (res.hasLoop && out.loopRows.every(r => r.ok) && (res.iters || []).length === c.loop.expect.length);
+  out.ok = loopOk && out.main.ok;
+  out.twistOk = out.ok && !!out.twist && out.twist.ok;
+  if (out.ok) { out.coach = "All checks passed."; return out; }
+  if (c.loop && !res.hasLoop) { out.coach = "Use a loop for this one."; return out; }
+  if (c.loop && out.firstWrong >= 0) {
+    const r = out.loopRows[out.firstWrong], v = c.loop.var, L = c.loop.label;
+    const done = out.loopRows.filter(x => x.done);
+    let why;
+    if (done.length > 1 && done.every(x => same(x.yours, done[0].yours))) why = v + " never changed inside the loop, so your line isn't updating it.";
+    else if (done.every(x => same(x.yours, x.label))) why = "Your line replaced " + v + " each time, so it forgot the earlier ones. Add to what " + v + " already has.";
+    else if (done.every(x => same(x.yours, x.n))) why = "Your line adds 1 each time, so it counts instead of adding. Add " + L + " instead of 1.";
+    else if (r.yours === MISSING) why = "There's no variable called " + v + ".";
+    else why = "Compare YOURS with SHOULD BE on that trip to see what your line is doing.";
+    out.coach = "Went wrong on trip " + r.n + ": " + L + " was " + pyRepr(r.label) + ", so " + v + " should be " + pyRepr(r.expect) + ", but your code made it " + pyRepr(r.yours) + ". " + why;
+    return out;
+  }
+  if (c.loop && (res.iters || []).length !== c.loop.expect.length) { out.coach = "Your loop went round " + (res.iters || []).length + " times, but it should go round " + c.loop.expect.length + " times."; return out; }
+  out.coach = coachFor(out.main, item.diagnose);
+  return out;
+}
+function checkConfig(item) {
+  const c = item.check;
+  const strip = s => { s = s || {}; const m = s.main || {}; return { vars: (m.vars || []).map(v => ({ name: v.name })), tests: (m.tests || []).map(t => ({ expr: t.expr, inputs: t.inputs || [] })), cases: (m.cases || []).map(k => ({ inputs: k.inputs || [], vars: (k.vars || []).map(v => v.name) })) }; };
+  return { loop: c.loop ? { var: c.loop.var, label: c.loop.label } : null, inputs: c.inputs || (item.task && item.task.inputs) || [], seed: 7, main: strip(c), twist: item.twist ? strip(item.twist.check) : {}, cleanup: c.cleanup || [] };
+}
+const DRILL_LABEL = { bug: "FIX THE BUG", write: "WRITE IT YOURSELF", blank: "FROM A BLANK FILE" };
+const drillItem = d => ({ check: d.check });
+
+if (typeof module !== "undefined") module.exports = { SKILLS, THEMES, REVIEWS, grade, checkConfig, pyRepr, MISSING, drillItem, DRILL_LABEL };
+
+</script>
+<script>
+const HARNESS = "import sys, io, json, ast, traceback, os, random, builtins\n\n_MISSING = \"__missing__\"\n_last_ns = {}\n\n\ndef _safe(v, depth=0):\n    if v is None or isinstance(v, (bool, int, float, str)):\n        return v\n    if isinstance(v, (list, tuple)) and depth < 3:\n        return [_safe(x, depth + 1) for x in list(v)[:60]]\n    if isinstance(v, dict) and depth < 3:\n        return {str(k): _safe(x, depth + 1) for k, x in list(v.items())[:30]}\n    if callable(v):\n        return \"<function \" + getattr(v, \"__name__\", \"?\") + \">\"\n    return repr(v)[:80]\n\n\nclass _Budget(Exception):\n    pass\n\n\ndef _err(e):\n    line = None\n    for fr in traceback.extract_tb(e.__traceback__):\n        if fr.filename == \"<user>\":\n            line = fr.lineno\n    return {\"type\": type(e).__name__, \"msg\": str(e), \"line\": line}\n\n\nclass _Feed:\n    \"\"\"Stands in for the keyboard: input() takes the next line from a list.\"\"\"\n    def __init__(self, lines, out):\n        self.lines = [str(x) for x in (lines or [])]\n        self.out = out\n\n    def set(self, lines):\n        self.lines = [str(x) for x in (lines or [])]\n\n    def __call__(self, prompt=\"\"):\n        if not self.lines:\n            raise EOFError(\"your code asked for more input than the user typed\")\n        v = self.lines.pop(0)\n        self.out.write(str(prompt) + v + \"\\n\")\n        return v\n\n\ndef _cleanup(files):\n    for f in files or []:\n        try:\n            os.remove(f)\n        except OSError:\n            pass\n\n\ndef _make_tracer(budget, header, loop, snaps):\n    def tracer(frame, event, arg):\n        if frame.f_code.co_filename != \"<user>\":\n            return None\n        if event == \"line\":\n            budget[0] += 1\n            if budget[0] > 300000:\n                raise _Budget()\n            if header is not None and frame.f_lineno == header and frame.f_code.co_name == \"<module>\" and len(snaps) < 80:\n                g = frame.f_globals\n                snaps.append({\"label\": _safe(g.get(loop[\"label\"])), \"val\": _safe(g.get(loop[\"var\"], _MISSING))})\n        return tracer\n    return tracer\n\n\ndef _exec(code, inputs, seed, tracer, budget):\n    \"\"\"Run the user's module once. Returns (namespace, stdout, error).\"\"\"\n    out = io.StringIO()\n    feed = _Feed(inputs, out)\n    ns = {\"__name__\": \"__main__\", \"input\": feed}\n    random.seed(seed)\n    old = sys.stdout\n    sys.stdout = out\n    budget[0] = 0\n    sys.settrace(tracer)\n    err = None\n    try:\n        exec(code, ns)\n    except _Budget:\n        err = {\"type\": \"TooLong\", \"msg\": \"your code ran for too long. Does a loop never end?\", \"line\": None}\n    except Exception as e:\n        err = _err(e)\n    finally:\n        sys.settrace(None)\n        sys.stdout = old\n    return ns, out, feed, err\n\n\ndef _checks(spec, ns, out, feed, budget, tracer):\n    res = {\"vars\": [], \"tests\": []}\n    for v in spec.get(\"vars\", []):\n        res[\"vars\"].append(_safe(ns[v[\"name\"]]) if v[\"name\"] in ns else _MISSING)\n    old = sys.stdout\n    for t in spec.get(\"tests\", []):\n        budget[0] = 0\n        feed.set(t.get(\"inputs\"))\n        mark = out.tell()\n        sys.stdout = out\n        sys.settrace(tracer)\n        try:\n            val = eval(t[\"expr\"], ns)\n            res[\"tests\"].append({\"value\": _safe(val), \"out\": out.getvalue()[mark:][-500:]})\n        except _Budget:\n            res[\"tests\"].append({\"error\": \"TooLong: your function never finished\"})\n        except Exception as e:\n            res[\"tests\"].append({\"error\": type(e).__name__ + \": \" + str(e), \"line\": _err(e)[\"line\"]})\n        finally:\n            sys.settrace(None)\n            sys.stdout = old\n    return res\n\n\ndef _cases(spec, code, seed, budget):\n    res = []\n    for c in spec.get(\"cases\", []):\n        ns, out, feed, err = _exec(code, c.get(\"inputs\"), seed, _make_tracer(budget, None, None, []), budget)\n        res.append({\n            \"error\": err,\n            \"stdout\": out.getvalue()[-1500:],\n            \"vars\": [(_safe(ns[v]) if v in ns else _MISSING) for v in c.get(\"vars\", [])],\n        })\n    return res\n\n\ndef run_user(src, cfg_json):\n    global _last_ns\n    cfg = json.loads(cfg_json)\n    seed = cfg.get(\"seed\", 7)\n    res = {\"stdout\": \"\", \"error\": None, \"iters\": [], \"main\": None, \"twist\": None, \"cases\": [], \"tcases\": []}\n    _cleanup(cfg.get(\"cleanup\"))\n    try:\n        tree = ast.parse(src, \"<user>\")\n    except SyntaxError as e:\n        res[\"error\"] = {\"type\": type(e).__name__, \"msg\": e.msg, \"line\": e.lineno}\n        return json.dumps(res)\n    code = compile(tree, \"<user>\", \"exec\")\n\n    loop = cfg.get(\"loop\")\n    header = None\n    if loop:\n        loops = [n for n in tree.body if isinstance(n, (ast.For, ast.While))]\n        if loops:\n            header = loops[0].lineno\n    snaps = []\n    budget = [0]\n    tracer = _make_tracer(budget, header, loop, snaps)\n    ns, out, feed, err = _exec(code, cfg.get(\"inputs\"), seed, tracer, budget)\n    main_out = out.getvalue()\n    res[\"error\"] = err\n    if loop:\n        res[\"hasLoop\"] = header is not None\n        res[\"iters\"] = snaps[1:]\n    if not err:\n        _cleanup(cfg.get(\"cleanup\"))\n        plain = _make_tracer(budget, None, None, [])\n        res[\"main\"] = _checks(cfg.get(\"main\", {}), ns, out, feed, budget, plain)\n        res[\"twist\"] = _checks(cfg.get(\"twist\", {}), ns, out, feed, budget, plain)\n        res[\"cases\"] = _cases(cfg.get(\"main\", {}), code, seed, budget)\n        res[\"tcases\"] = _cases(cfg.get(\"twist\", {}), code, seed, budget)\n    res[\"stdout\"] = main_out[-4000:]\n    _last_ns = ns\n    return json.dumps(res)\n\n\ndef call_expr(expr):\n    try:\n        return json.dumps({\"value\": _safe(eval(expr, _last_ns))})\n    except Exception as e:\n        return json.dumps({\"error\": type(e).__name__ + \": \" + str(e)})\n";
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const KEY = "ladder.v2";
+const STAGES = ["watch", "predict", "code", "win"];
+const N = SKILLS.length;
+const pad = n => String(n).padStart(2, "0");
+
+let prog = load();
+let cur = 0, stage = "watch", timers = [];
+const later = (ms, fn) => { timers.push(setTimeout(fn, ms)); };
+const clearT = () => { timers.forEach(clearTimeout); timers = []; };
+
+function load() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  return Object.assign({ xp: 0, skills: {}, streak: { last: "", days: 0 }, preview: false, feedback: {}, theme: null, howOpen: null }, p || {});
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} syncDb(); }
+let saveTimer = null;
+function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 800); }
+const TK = () => prog.theme || "cricket";
+const TH = () => THEMES[TK()];
+const STEP = (i) => TH().steps[i == null ? cur : i];
+const sk = n => (prog.skills[n] = prog.skills[n] || {});
+const tst = n => { const s = sk(n); s.t = s.t || {}; return (s.t[TK()] = s.t[TK()] || {}); };
+const isDone = n => !!(prog.skills[n] && prog.skills[n].stars);
+const unlocked = n => n === 0 || prog.preview || isDone(n - 1);
+const dstr = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const today = () => dstr(new Date());
+const yesterday = () => { const y = new Date(); y.setDate(y.getDate() - 1); return dstr(y); };
+function bumpStreak() { const t = today(); if (prog.streak.last === t) return; prog.streak.days = prog.streak.last === yesterday() ? prog.streak.days + 1 : 1; prog.streak.last = t; }
+function addXp(n) { prog.xp += n; renderStats(); }
+
+/* ---------- scenes ---------- */
+const SHOTS = { 0: [50, 94], 1: [27, 60], 2: [80, 86], 3: [86, 62], 4: [93, 44], 5: [12, 30], 6: [7, 6], W: [50, 84], X: [62, 70] };
+const shoutFor = r => r === 4 ? "FOUR!" : r === 6 ? "SIX!" : r === 0 ? "DOT BALL" : r === "W" ? "OUT!" : r + (r === 1 ? " RUN" : " RUNS");
+function shout(root, text, delay) {
+  const sc = root.querySelector(".scene"); if (!sc || !text) return;
+  later(delay || 0, () => { sc.querySelectorAll(".shout").forEach(s => s.remove()); const d = document.createElement("div"); d.className = "shout"; d.textContent = text; sc.appendChild(d); later(1300, () => d.remove()); });
+}
+function common(root, fx) {
+  const sc = root.querySelector(".scene"); if (!sc) return;
+  if (fx.typed != null) { sc.querySelectorAll(".typed").forEach(s => s.remove()); const d = document.createElement("div"); d.className = "typed"; d.textContent = "typed: " + fx.typed; sc.appendChild(d); later(2600, () => d.remove()); }
+  if (fx.crash) { sc.classList.remove("crash"); void sc.offsetWidth; sc.classList.add("crash"); }
+}
+const SCENES = {
+  cricket: {
+    html(small) {
+      const fld = [[20, 30], [78, 34], [70, 80], [24, 74], [86, 58]].map(p => `<i class="fld" style="left:${p[0]}%;top:${p[1]}%"></i>`).join("");
+      return `<div class="scene cr${small ? " small" : ""}" aria-hidden="true"><div class="rope"></div><div class="pitch"></div><div class="crease" style="top:13%"></div><div class="crease" style="top:84%"></div>${fld}
+      <div class="stumps"><i></i><i></i><i></i></div>
+      <svg class="p" style="left:calc(50% - 9px);top:3%" width="18" height="24" viewBox="0 0 6 8"><rect x="2" width="2" height="2" fill="#f1c9a5"/><rect x="1" y="2" width="4" height="3" fill="#1d4e89"/><rect x="1" y="5" width="1" height="3" fill="#fff"/><rect x="4" y="5" width="1" height="3" fill="#fff"/></svg>
+      <svg class="p" style="left:calc(50% + 6px);top:70%" width="24" height="30" viewBox="0 0 8 10"><rect x="2" width="3" height="2" fill="#1d4e89"/><rect x="2" y="2" width="3" height="1" fill="#f1c9a5"/><rect x="1" y="3" width="5" height="4" fill="#4a8fd8"/><rect x="1" y="7" width="2" height="3" fill="#fff"/><rect x="4" y="7" width="2" height="3" fill="#fff"/><rect x="6" y="2" width="1" height="6" fill="#c69c5d"/></svg>
+      <div class="ballx"></div></div>`;
+    },
+    play(root, fx, speed) {
+      common(root, fx);
+      const k = speed || 1;
+      if (fx.ball != null) {
+        const sc = root.querySelector(".scene"), b = sc.querySelector(".ballx"), stumps = sc.querySelector(".stumps"), kind = fx.ball;
+        stumps.classList.remove("down"); b.className = "ballx" + (kind === "X" ? " badb" : "");
+        b.style.transition = "none"; b.style.left = "50%"; b.style.top = "12%"; void b.offsetWidth;
+        b.style.transition = `left ${.5 / k}s linear, top ${.5 / k}s linear`; b.style.top = kind === "W" ? "82%" : "77%";
+        later(520 / k, () => { const p = SHOTS[kind] || SHOTS[1]; b.style.transition = `left ${.8 / k}s cubic-bezier(.2,.7,.3,1), top ${.8 / k}s cubic-bezier(.2,.7,.3,1)`; if (kind === "W") stumps.classList.add("down"); if (kind === 6) b.classList.add("air"); b.style.left = p[0] + "%"; b.style.top = p[1] + "%"; });
+        shout(root, fx.shout || shoutFor(kind), 1000 / k);
+      } else if (fx.dice != null) shout(root, "RANDOM: " + fx.dice, 100);
+      else if (fx.shout) shout(root, fx.shout, 100);
+    }
+  },
+  quiz: {
+    html(small) {
+      return `<div class="scene qz${small ? " small" : ""}" aria-hidden="true"><div class="lights">${"<i></i>".repeat(12)}</div>
+      <div class="sc">SCORE<b class="pts">0</b></div>
+      <div class="qc"><span class="qt">Get ready for the first question…</span></div>
+      <div class="op"><i data-o="A">A</i><i data-o="B">B</i><i data-o="C">C</i><i data-o="D">D</i></div>
+      <svg class="host qz-x" width="27" height="42" viewBox="0 0 9 14"><rect x="3" width="3" height="3" fill="#f1c9a5"/><rect x="3" y="0" width="3" height="1" fill="#3a2a1a"/><rect x="2" y="3" width="5" height="6" fill="#e0692b"/><rect x="4" y="3" width="1" height="4" fill="#fff"/><rect x="2" y="9" width="2" height="5" fill="#141414"/><rect x="5" y="9" width="2" height="5" fill="#141414"/><rect x="7" y="3" width="2" height="1" fill="#f1c9a5"/></svg></div>`;
+    },
+    play(root, fx, speed) {
+      common(root, fx);
+      const sc = root.querySelector(".scene"); if (!sc) return;
+      if (fx.q != null) { const c = sc.querySelector(".qc"); c.querySelector(".qt").textContent = fx.q; c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); sc.querySelectorAll(".op i").forEach(t => t.className = ""); }
+      if (fx.dice != null) { const c = sc.querySelector(".qc"); c.querySelector(".qt").textContent = "Picked by chance: " + fx.dice; c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); }
+      if (fx.ans) {
+        const tiles = sc.querySelectorAll(".op i"); tiles.forEach(t => t.className = "");
+        const t = sc.querySelector(`.op i[data-o="${fx.ans.pick}"]`); if (t) later(250 / (speed || 1), () => t.className = fx.ans.ok ? "ok" : "no");
+        shout(root, fx.shout || (fx.ans.ok ? "CORRECT!" : "WRONG!"), 600 / (speed || 1));
+      } else if (fx.shout) shout(root, fx.shout, 100);
+      if (fx.pts != null) { const p = sc.querySelector(".pts"); later(500 / (speed || 1), () => { p.textContent = fx.pts; p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump"); }); }
+    }
+  }
+};
+const scene = () => SCENES[TH().scene];
+
+/* ---------- top-level render ---------- */
+function renderStats() {
+  const done = SKILLS.filter((s, i) => isDone(i)).length;
+  $("xp").textContent = prog.xp + " XP";
+  $("lvl").textContent = "LVL " + (Math.floor(prog.xp / 100) + 1);
+  $("lvlbar").style.width = (prog.xp % 100) + "%";
+  const alive = prog.streak.last === today() || prog.streak.last === yesterday();
+  $("streak").textContent = (alive ? prog.streak.days : 0) + " day streak";
+  $("trophies").textContent = done + (done === 1 ? " trophy" : " trophies");
+  $("pbar").style.width = (done / N * 100) + "%";
+  $("ptext").textContent = done + " / " + N + " skills";
+}
+const stars = n => n ? "★★★".slice(0, n) + "☆☆☆".slice(0, 3 - n) : "";
+function renderThemes() {
+  $("themes").innerHTML = Object.entries(THEMES).map(([k, t]) => `<button type="button" class="th${prog.theme === k ? " on" : ""}" data-theme-pick="${k}" aria-pressed="${prog.theme === k}">
+    <div class="pv">${SCENES[t.scene].html(true).replace('class="scene', 'style="height:120px" class="scene')}</div>
+    <div class="tx"><b>${esc(t.name)}</b><span>${esc(t.blurb)}</span><span class="sel">${prog.theme === k ? "Your story ✓" : "Pick this story"}</span></div></button>`).join("");
+}
+function renderLadder() {
+  $("ladder").innerHTML = SKILLS.map((s, i) => {
+    const st = prog.skills[i] || {};
+    const cls = i === cur ? "now" : isDone(i) ? "done" : unlocked(i) ? "" : "locked";
+    return `<li class="${cls}"><button type="button" data-step="${i}" aria-current="${i === cur ? "step" : "false"}"><span class="chip"${i === cur ? ' style="background:var(--acc);color:#141414"' : ""}>${s.capstone ? "CAPSTONE" : "SKILL " + pad(i + 1)}</span>${st.stars ? `<span class="s" aria-label="${st.stars} of 3 stars">${stars(st.stars)}</span>` : unlocked(i) ? "" : '<span class="s" style="color:var(--soft)">locked</span>'}
+      <span class="k">${esc(s.name)}</span>${i === cur ? `<span class="t">${esc(s.teaches)}</span><span class="st">${esc(STEP(i).title)}</span>` : ""}</button></li>`;
+  }).join("") + `<li class="lv2"><b style="font-weight:500">LEVEL 2 · COMING SOON</b><br>Dictionaries, files, data and more.</li>`;
+}
+const GUIDE = {
+  watch: "<b>1 of 4 · Watch:</b> read the idea, then press Play.",
+  predict: "<b>2 of 4 · Predict:</b> tap your answer. No penalty.",
+  code: "<b>3 of 4 · Plan, then code:</b> order the steps, then write and Run.",
+  win: "<b>4 of 4 · Win:</b> then lock it in with two quick drills."
+};
+function renderHead() {
+  const s = SKILLS[cur], st = STEP(), t = tst(cur), other = Object.keys(THEMES).find(k => k !== TK());
+  $("chips").innerHTML = `<span class="chip">${s.capstone ? "CAPSTONE" : "SKILL " + pad(cur + 1) + " OF 12"}</span> <span class="chip" style="background:none;border:1px solid var(--line)">STORY: ${esc(TH().name.toUpperCase())}</span> <button type="button" class="chip" id="swapTheme" style="border:1px solid var(--line);background:var(--card);cursor:pointer;min-height:28px">Switch to ${esc(THEMES[other].name)}</button>`;
+  $("stitle").textContent = st.title;
+  $("slearn").innerHTML = `<b>You'll learn:</b> ${esc(s.name)}`;
+  $("sstory").textContent = st.story;
+  $("tabs").innerHTML = STAGES.map((g, i) => {
+    const doneG = (g === "watch" && t.watched) || (g === "predict" && t.predicted != null) || ((g === "code" || g === "win") && isDone(cur));
+    return `<button type="button" data-stage="${g}" class="${g === stage ? "on" : doneG ? "done" : ""}" aria-current="${g === stage ? "step" : "false"}"><small>0${i + 1} · ${g === stage ? "NOW" : doneG ? "DONE" : "NEXT"}</small><b>${["WATCH", "PREDICT", "CODE", "WIN"][i]}</b></button>`;
+  }).join("");
+  $("guide").innerHTML = GUIDE[stage];
+  $("swapTheme").onclick = () => setTheme(other, true);
+}
+function renderFeedback() {
+  const f = prog.feedback[cur] || {};
+  const opts = [["easy", "Too easy"], ["right", "Just right"], ["hard", "Too hard"], ["stuck", "I'm stuck"]];
+  $("fb").innerHTML = `<div class="fb"><span class="lbl" style="margin-right:4px">HOW WAS THIS SKILL?</span>${opts.map(([k, l]) => `<button type="button" class="btn${f.v === k ? " on" : ""}" data-fb="${k}" aria-pressed="${f.v === k}">${l}</button>`).join("")}
+  ${f.v ? `<input id="fbtext" maxlength="300" placeholder="What made it ${f.v === "easy" ? "easy" : f.v === "right" ? "work" : "hard"}? (optional)" value="${esc(f.t || "")}" aria-label="Tell us more"><button type="button" class="btn" id="fbsend">${f.sent ? "Sent" : "Send"}</button>` : ""}</div>`;
+}
+function renderIntro() {
+  const next = SKILLS.findIndex((s, i) => !isDone(i));
+  const returning = Object.values(prog.skills).some(x => x.stars || Object.values(x.t || {}).some(y => y.watched || y.predicted != null));
+  $("startBtn").textContent = !prog.theme ? "Start skill 1 →" : next < 0 ? "Review your skills →" : returning ? "Continue skill " + (next + 1) + " →" : "Start skill 1 →";
+  if (prog.howOpen == null) setHow(!returning); else setHow(prog.howOpen);
+  renderThemes();
+}
+function setHow(open) { $("how").hidden = !open; $("howBtn").setAttribute("aria-expanded", String(open)); $("howBtn").textContent = open ? "Hide how it works" : "How it works"; }
+function setTheme(k, keepStage) { prog.theme = k; save(); $("pickmsg").textContent = ""; clearT(); DOPEN = -1; if (!keepStage && stage === "win" && !isDone(cur)) stage = "watch"; renderAll(); }
+function go(i, st) {
+  if (!unlocked(i)) return;
+  clearT(); DOPEN = -1; cur = i;
+  const t = tst(i);
+  stage = st || (isDone(i) ? "win" : t.watched ? (t.predicted != null ? "code" : "predict") : "watch");
+  if (location.hash !== "#skill-" + (i + 1)) history.replaceState(null, "", "#skill-" + (i + 1));
+  renderAll();
+}
+function setStage(g) { clearT(); stage = g; renderHead(); renderStage(); }
+function renderAll() { renderIntro(); renderStats(); renderLadder(); renderHead(); renderStage(); renderFeedback(); }
+function renderStage() {
+  const el = $("stage");
+  if (stage === "watch") watchStage(el); else if (stage === "predict") predictStage(el); else if (stage === "code") codeStage(el); else winStage(el);
+}
+
+/* ---------- memory boxes ---------- */
+function valHTML(v, hl, flash) {
+  const f = flash ? " flash" : "";
+  if (Array.isArray(v) && v.length && v.every(Array.isArray)) return `<div class="stack" style="gap:4px">${v.map((row, r) => `<div class="rowi"><small>${r}</small>${valHTML(row, Array.isArray(hl) && hl[0] === r ? (hl.length > 1 ? hl[1] : "all") : null, false)}</div>`).join("")}</div>`;
+  if (Array.isArray(v)) return `<div class="cells">${v.map((x, i) => `<div class="cell"><small>${i}</small><span class="box${hl === i || hl === "all" ? " hl" : ""}${f}">${esc(pyRepr(x))}</span></div>`).join("") || '<span class="box">[ ]</span>'}</div>`;
+  if (v && typeof v === "object") return `<div class="stack" style="gap:4px">${Object.keys(v).map(k => `<div class="rowi" style="gap:4px"><span class="box fn">${esc(JSON.stringify(k))}</span><span class="box${f}">${esc(pyRepr(v[k]))}</span></div>`).join("")}</div>`;
+  if (typeof v === "string" && v.startsWith("<function")) return `<span class="box fn${f}">machine ⚙</span>`;
+  return `<span class="box${f}">${esc(pyRepr(v))}</span>`;
+}
+function memHTML(mem, hl, changed) {
+  const keys = Object.keys(mem || {});
+  if (!keys.length) return '<span class="lbl">Nothing stored yet</span>';
+  return keys.map(k => `<div class="var"><span>${esc(k)}</span>${valHTML(mem[k], hl && k in hl ? hl[k] : null, changed === k)}</div>`).join("");
+}
+
+/* ---------- 01 WATCH ---------- */
+let W = null;
+function watchStage(el) {
+  const s = SKILLS[cur], st = STEP(), L = s.learn;
+  W = { frames: st.watch.frames(), i: -1, playing: false, speed: 1 };
+  el.innerHTML = `<div class="idea"><div><span class="lbl">THE IDEA</span><h3>${esc(s.name)}</h3><p>${esc(L.what)}</p><details><summary>Why it matters + a tip</summary><p>${esc(L.why)}</p><p class="tip">Tip: ${esc(L.tip)}</p></details></div><pre aria-label="Example">${esc(L.example)}</pre></div>
+  <div class="wgrid"><div style="grid-area:scene">${scene().html(false)}</div>
+    <div class="mem" style="grid-area:mem"><span class="lbl">WHAT IT MEANS: THE COMPUTER'S MEMORY</span><div id="memv" class="stack"></div></div>
+    <div class="stack" style="grid-area:side"><div><div class="lbl" style="margin-bottom:6px">THE CODE BEHIND THE STORY</div><div class="code" id="wcode">${st.watch.code.map((l, i) => `<div><span class="n">${i + 1}</span>${esc(l)}</div>`).join("")}</div></div>
+      <div><div class="lbl" style="margin-bottom:6px">OUTPUT</div><div class="out" id="wout" aria-live="polite"></div></div>
+      <div class="note" id="wnote">Press Play to watch the code run, one line at a time.</div>
+      <div class="row"><button class="btn dark" type="button" id="wplay">▶ Play</button><button class="btn" type="button" id="wback" aria-label="Previous line">◀ Back</button><button class="btn" type="button" id="wstep">Step ▶</button><button class="btn" type="button" id="wspeed">Speed 1x</button><span id="wnext"></span></div></div></div>`;
+  $("memv").innerHTML = memHTML({});
+  $("wplay").onclick = () => { if (W.i >= W.frames.length - 1) wGoto(-1); W.playing = !W.playing; wTick(); };
+  $("wstep").onclick = () => { W.playing = false; wTick(true); };
+  $("wback").onclick = () => { W.playing = false; clearT(); wGoto(Math.max(-1, W.i - 1)); };
+  $("wspeed").onclick = () => { W.speed = W.speed === 1 ? 2 : W.speed === 2 ? 0.5 : 1; $("wspeed").textContent = "Speed " + W.speed + "x"; };
+  wButtons();
+}
+function wButtons() {
+  const end = W.i >= W.frames.length - 1;
+  $("wplay").textContent = W.playing ? "❚❚ Pause" : end ? "↻ Watch again" : W.i < 0 ? "▶ Play" : "▶ Resume";
+  if (end || tst(cur).watched) $("wnext").innerHTML = '<button class="btn acc" type="button" id="toPredict">Next: predict →</button>';
+  const tp = $("toPredict"); if (tp) tp.onclick = () => setStage("predict");
+}
+function wGoto(i) {
+  W.i = i;
+  $("wout").textContent = W.frames.slice(0, i + 1).filter(f => f.out != null).map(f => f.out).join("\n");
+  const f = W.frames[i];
+  [...$("wcode").children].forEach((d, k) => d.classList.toggle("on", !!f && f.line === k));
+  $("memv").innerHTML = memHTML(f ? f.mem : {}, f && f.hl, null);
+  const lastNote = W.frames.slice(0, i + 1).reverse().find(x => x.note);
+  $("wnote").textContent = lastNote ? lastNote.note : "Press Play to watch the code run, one line at a time.";
+  wButtons();
+}
+function wTick(single) {
+  clearT();
+  if (!single && !W.playing) { wButtons(); return; }
+  if (W.i >= W.frames.length - 1) { W.playing = false; wButtons(); return; }
+  W.i++;
+  const f = W.frames[W.i];
+  [...$("wcode").children].forEach((d, k) => d.classList.toggle("on", f.line === k));
+  $("memv").innerHTML = memHTML(f.mem, f.hl, f.changed);
+  if (f.out != null) $("wout").textContent += ($("wout").textContent ? "\n" : "") + f.out;
+  if (f.note) $("wnote").textContent = f.note;
+  scene().play($("stage"), f, W.speed);
+  if (W.i === W.frames.length - 1 && !tst(cur).watched) { tst(cur).watched = true; save(); renderHead(); }
+  wButtons();
+  const busy = f.ball != null || f.ans || f.crash;
+  if (W.playing) later((busy ? 1900 : 1300) / W.speed + (f.note ? 600 : 0), () => wTick());
+}
+
+/* ---------- 02 PREDICT ---------- */
+function predictStage(el) {
+  const p = STEP().predict, t = tst(cur), a = t.predicted;
+  el.innerHTML = `<div class="pq"><div class="lbl">QUICK CHECK · +10 XP</div><h3>${esc(p.q)}</h3>
+    <div class="opts">${p.options.map((o, i) => `<button type="button" data-opt="${i}" class="${a == null ? "" : i === p.answer ? "right" : i === a ? "wrong" : ""}">${esc(o)}</button>`).join("")}</div>
+    ${a == null ? "" : `<div class="msg ${a === p.answer ? "ok" : "warn"}" style="margin-top:14px">${a === p.answer ? "Yes! " : "Not quite. "}${esc(p.explain)}</div>
+    <div class="row" style="margin-top:14px"><button class="btn acc" type="button" id="toCode">Next: plan and code →</button><button class="btn" type="button" id="rewatch">Watch again</button></div>`}</div>`;
+  el.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => {
+    if (t.predicted != null) return;
+    t.predicted = +b.dataset.opt; if (t.predicted === p.answer) addXp(10);
+    save(); renderHead(); predictStage(el);
+  });
+  if ($("toCode")) { $("toCode").onclick = () => setStage("code"); $("rewatch").onclick = () => setStage("watch"); }
+}
+
+/* ---------- Python worker ---------- */
+const PY = { w: null, mode: null, py: null, ready: false, failed: false, wait: [], id: 0, cb: {}, why: "", timer: null };
+const BASES = ["https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", "https://cdn.jsdelivr.net/pyodide/v314.0.6/full/"];
+const WORKER = `let py=null;self.onmessage=async e=>{const d=e.data;
+if(d.type==='init'){let last='';for(const b of d.bases){try{importScripts(b+'pyodide.js');py=await loadPyodide({indexURL:b});py.runPython(d.harness);postMessage({type:'ready'});return;}catch(err){last=String(err&&err.message||err);}}postMessage({type:'fail',error:last});return;}
+try{const f=py.globals.get(d.type==='run'?'run_user':'call_expr');const r=d.type==='run'?f(d.src,d.cfg):f(d.expr);postMessage({type:'result',id:d.id,json:r});}
+catch(err){postMessage({type:'result',id:d.id,json:JSON.stringify({error:{type:'Internal',msg:String(err)}})});}};`;
+function pyStatus(t) { $("pystat").textContent = "Python in your browser: " + t; }
+function pyReady(mode) { clearTimeout(PY.timer); PY.mode = mode; PY.ready = true; PY.failed = false; pyStatus("ready"); PY.wait.splice(0).forEach(f => f()); }
+function pyFail(why) {
+  clearTimeout(PY.timer); PY.failed = true; PY.why = why || "unknown reason";
+  pyStatus("couldn't load (" + PY.why.slice(0, 90) + ")");
+  try { console.error("Python failed to load:", PY.why); } catch (e) {}
+  PY.wait.splice(0).forEach(f => f());
+}
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("couldn't download " + src.split("/").slice(-3).join("/"))); document.head.appendChild(s); }); }
+async function mainStart(prevWhy) {
+  if (PY.mode === "main" || PY.mode === "loading-main") return;
+  PY.mode = "loading-main"; pyStatus("loading in the page…");
+  let last = prevWhy || "";
+  for (const b of BASES) {
+    try {
+      if (!window.loadPyodide) await loadScript(b + "pyodide.js");
+      PY.py = await loadPyodide({ indexURL: b });
+      PY.py.runPython(HARNESS);
+      return pyReady("main");
+    } catch (e) { last = (prevWhy ? prevWhy + " | page: " : "") + String(e && e.message || e); }
+  }
+  PY.mode = null; pyFail(last);
+}
+function pyStart() {
+  if (PY.w || PY.mode || PY.ready) return;
+  PY.failed = false; pyStatus("loading (first time takes a few seconds)…");
+  let w;
+  try { w = new Worker(URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" }))); }
+  catch (e) { return mainStart("worker: " + (e && e.message || e)); }
+  PY.w = w; PY.mode = "worker-loading";
+  const giveUp = why => { try { w.terminate(); } catch (e) {} PY.w = null; PY.mode = null; mainStart("worker: " + why); };
+  PY.timer = setTimeout(() => { if (!PY.ready) giveUp("no answer after 40 seconds"); }, 40000);
+  w.onmessage = e => {
+    const d = e.data;
+    if (d.type === "ready") pyReady("worker");
+    else if (d.type === "fail") giveUp(d.error);
+    else if (d.type === "result" && PY.cb[d.id]) { PY.cb[d.id](JSON.parse(d.json)); delete PY.cb[d.id]; }
+  };
+  w.onerror = ev => { ev.preventDefault && ev.preventDefault(); if (!PY.ready) giveUp(ev.message || "worker error"); };
+  w.postMessage({ type: "init", bases: BASES, harness: HARNESS });
+}
+function pyCall(msg, ms) {
+  return new Promise(res => {
+    const send = () => {
+      if (PY.failed) return res({ error: { type: "Internal", msg: "Python couldn't load in this browser (" + PY.why + "). Check your connection and reload the page." } });
+      if (PY.mode === "main") {
+        setTimeout(() => {
+          try { const f = PY.py.globals.get(msg.type === "run" ? "run_user" : "call_expr"); res(JSON.parse(msg.type === "run" ? f(msg.src, msg.cfg) : f(msg.expr))); }
+          catch (e) { res({ error: { type: "Internal", msg: String(e && e.message || e) } }); }
+        }, 30);
+        return;
+      }
+      const id = ++PY.id;
+      const to = setTimeout(() => { delete PY.cb[id]; try { PY.w.terminate(); } catch (e) {} PY.w = null; PY.mode = null; PY.ready = false; pyStart(); res({ error: { type: "TooLong", msg: "" }, iters: [] }); }, ms || 8000);
+      PY.cb[id] = r => { clearTimeout(to); res(r); };
+      PY.w.postMessage(Object.assign({ id }, msg));
+    };
+    pyStart();
+    PY.ready || PY.failed ? send() : PY.wait.push(send);
+  });
+}
+$("pystat").addEventListener("click", () => { if (PY.failed) { PY.failed = false; PY.mode = null; PY.w = null; pyStart(); } });
+
+/* ---------- 03 PLAN + CODE ---------- */
+function edKeys(ed, onRun) {
+  ed.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); onRun(); return; }
+    if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); ed.setRangeText("    ", ed.selectionStart, ed.selectionEnd, "end"); ed.dispatchEvent(new Event("input")); }
+    if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+      const line = ed.value.slice(0, ed.selectionStart).split("\n").pop();
+      let ind = line.match(/^ */)[0]; if (/:\s*$/.test(line)) ind += "    ";
+      e.preventDefault(); ed.setRangeText("\n" + ind, ed.selectionStart, ed.selectionEnd, "end"); ed.dispatchEvent(new Event("input"));
+    }
+  });
+}
+function shuffled(arr, seed) { const a = arr.map((x, i) => i); let s = seed + 3; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } if (a.every((x, i) => x === i)) a.reverse(); return a; }
+function planHTML(st, t) {
+  if (t.planned) return `<div class="plan done"><h3>YOUR PLAN</h3><ol class="plist">${st.plan.map(p => `<li>${esc(p)}</li>`).join("")}</ol></div>`;
+  const got = t.planPick || [], order = shuffled(st.plan, cur + TK().length);
+  return `<div class="plan"><h3>Plan it first · +5 XP</h3><p>Tap the steps in order.</p>
+    <div class="split"><div class="pick" id="pick">${order.filter(i => got.indexOf(i) < 0).map(i => `<button type="button" data-pl="${i}">${esc(st.plan[i])}</button>`).join("")}</div>
+    <div><div class="lbl" style="margin-bottom:6px">YOUR PLAN</div><ol class="plist" id="plist">${got.map(i => `<li>${esc(st.plan[i])}</li>`).join("") || '<li style="list-style:none;margin-left:-22px;color:var(--soft)">Tap the first step…</li>'}</ol><div id="planmsg" aria-live="polite" style="font-size:13px;margin-top:8px"></div></div></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn" id="skipPlan" style="font-size:12px;min-height:36px">Skip planning</button></div></div>`;
+}
+function codeStage(el) {
+  const st = STEP(), t = tst(cur);
+  if (!t.planned) {
+    el.innerHTML = `<p class="task"><b style="font-weight:500">Your task:</b> ${esc(st.task.text)}</p>` + planHTML(st, t);
+    el.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => {
+      const i = +b.dataset.pl, got = t.planPick = t.planPick || [];
+      if (i === got.length) { got.push(i); if (got.length === st.plan.length) { t.planned = true; addXp(5); } save(); codeStage(el); }
+      else { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); $("planmsg").textContent = "Not yet: what has to happen before that?"; }
+    });
+    $("skipPlan").onclick = () => { t.planned = true; t.planPick = st.plan.map((x, i) => i); save(); codeStage(el); };
+    return;
+  }
+  const code = t.code != null ? t.code : st.task.starter;
+  const hints = t.hints || 0, loop = !!st.check.loop, inputs = st.check.inputs || st.task.inputs;
+  const board = st.board || {};
+  el.innerHTML = `<p class="task"><b style="font-weight:500">Your task:</b> ${esc(st.task.text)}</p>${planHTML(st, t)}
+  <div class="split">
+    <div class="stack">
+      ${inputs && inputs.length ? `<div class="feed"><span class="lbl">THE USER WILL TYPE (one line per input())</span><br>${inputs.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : ""}
+      <div><div class="lbl" style="margin-bottom:6px">${st.task.capstone ? "EMPTY FILE · YOU'VE GOT THIS" : "YOUR CODE"} · Ctrl+Enter runs it</div>
+      <div class="ed"><div class="gut" id="gut"></div><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code editor" placeholder="${st.task.capstone ? "# Start with your plan as comments…" : ""}">${esc(code)}</textarea></div></div>
+      <div class="row"><button class="btn acc" type="button" id="run">▶ Run my code</button><button class="btn" type="button" id="hint">${hints >= 2 ? "Show answer (1 star)" : "Hint " + (hints + 1) + "/2 (−1 star)"}</button><button class="btn" type="button" id="resetc">Reset code</button></div>
+      <div class="hints">${st.task.hints.slice(0, hints).map((h, i) => `<div class="msg">Hint ${i + 1}: ${esc(h)}</div>`).join("")}</div>
+      <details class="twist tw"${t.twist ? "" : ""}><summary><span class="lbl">BONUS TWIST · +20 XP</span> ${t.twist ? "✓ done" : ""}</summary>${esc(st.twist.text)}</details>
+    </div>
+    <div class="stack" id="res">
+      ${loop ? scene().html(true) + `<div class="board"><div><small>${esc(st.check.loop.var.toUpperCase())}</small><b id="bv">0</b></div><div><small>TRIP</small><b id="bn">0/${st.check.loop.expect.length}</b></div><div><small>${esc(st.check.loop.label.toUpperCase())}</small><b id="bl">-</b></div><div><small>${board.target ? "TARGET" : "SHOULD END AT"}</small><b>${board.target || st.check.loop.expect[st.check.loop.expect.length - 1]}</b></div></div>` : ""}
+      <div id="trace"><div class="msg n">Press Run. ${loop ? "The story replays with your code, and a trace shows every trip round the loop." : "The checker tries your code and shows each result."}</div></div>
+      <div><div class="lbl" style="margin-bottom:6px">OUTPUT</div><div class="out" id="cout">${PY.ready ? "" : "Python is getting ready…"}</div></div>
+      <div id="coach"></div>
+    </div>
+  </div>`;
+  const ed = $("ed");
+  const gut = () => { const n = Math.max(1, ed.value.split("\n").length); $("gut").innerHTML = Array.from({ length: n }, (_, i) => `<div data-l="${i + 1}">${i + 1}</div>`).join(""); $("gut").scrollTop = ed.scrollTop; };
+  gut();
+  ed.addEventListener("input", () => { t.code = ed.value; gut(); saveSoon(); });
+  ed.addEventListener("scroll", () => { $("gut").scrollTop = ed.scrollTop; });
+  edKeys(ed, runCode);
+  $("run").onclick = runCode;
+  $("resetc").onclick = () => { ed.value = st.task.starter; t.code = ed.value; gut(); save(); };
+  $("hint").onclick = () => {
+    if (hints >= 2) { ed.value = st.task.solution; t.code = ed.value; t.answer = true; }
+    t.hints = Math.min(2, hints + 1); save(); codeStage(el);
+  };
+  pyStart();
+  if (!PY.ready && !PY.failed) PY.wait.push(() => { const o = $("cout"); if (o && o.textContent.startsWith("Python is")) o.textContent = PY.failed ? "Python couldn't load: " + PY.why : ""; });
+}
+async function runCode() {
+  const st = STEP(), src = $("ed").value, btn = $("run");
+  if (btn.disabled) return;
+  clearT(); btn.disabled = true; btn.textContent = PY.ready ? "Running…" : "Loading Python…";
+  $("gut").querySelectorAll(".err").forEach(d => d.classList.remove("err"));
+  $("coach").innerHTML = "";
+  const res = await pyCall({ type: "run", src, cfg: JSON.stringify(checkConfig(st)) });
+  if (!$("run")) return;
+  const g = grade(st, res, src);
+  $("cout").textContent = g.stdout || (g.error ? "" : "(nothing printed)");
+  if (g.error) $("cout").textContent += (g.stdout ? "\n" : "") + "✗ " + g.error.type + (g.error.line ? " on line " + g.error.line : "") + (g.error.msg ? ": " + g.error.msg : "");
+  if (g.error && g.error.line) { const d = $("gut").querySelector(`[data-l="${g.error.line}"]`); if (d) d.classList.add("err"); }
+  const dur = st.check.loop ? replayLoop(st, g) : replayChecks(g);
+  later(dur, () => {
+    btn.disabled = false; btn.textContent = "▶ Run my code";
+    const cls = g.ok ? "ok" : g.error ? "bad" : "warn";
+    const extra = g.ok ? (g.twistOk ? " Bonus twist done too: +20 XP!" : " Want 20 more XP? Try the bonus twist and run again.") : "";
+    $("coach").innerHTML = `<div class="msg ${cls}">${g.ok ? "Brilliant! " : ""}${esc(g.coach)}${esc(extra)}</div>`;
+    if (g.ok) finish(g);
+  });
+}
+function replayFx(st, r, i) {
+  if (st.replay) return st.replay(r.label);
+  if (TH().scene === "cricket") { const k = r.label === "W" ? "W" : typeof r.label === "number" ? r.label : 1; return { ball: k }; }
+  return { q: "Question " + (i + 1), ans: { pick: "ABCD"[i % 4], ok: typeof r.label === "number" ? r.label > 0 : true }, pts: r.yours };
+}
+function replayLoop(st, g) {
+  const el = $("res"), L = st.check.loop, rows = g.loopRows;
+  const head = `<table class="tr"><thead><tr><th>TRIP</th><th>${esc(L.label)}</th><th>YOUR ${esc(L.var)}</th><th>SHOULD BE</th><th style="text-align:right">CHECK</th></tr></thead><tbody>`;
+  const rowHTML = (r, i, live) => {
+    const cls = !r.done ? (live ? "live" : "") : r.ok ? "ok" : i === g.firstWrong ? "first" : "no";
+    return `<tr class="${cls}"><td>${r.n}</td><td>${r.done ? esc(pyRepr(r.label)) : "-"}</td><td><b>${r.done ? esc(pyRepr(r.yours)) : "-"}</b></td><td>${esc(pyRepr(r.expect))}</td><td class="m">${r.done ? (r.ok ? "✓" : "✗") : ""}</td></tr>`;
+  };
+  const draw = k => { $("trace").innerHTML = `<div class="lbl" style="margin-bottom:6px">RUN TRACE · EACH TRIP ROUND THE LOOP</div>` + head + rows.map((r, i) => rowHTML(i < k ? r : Object.assign({}, r, { done: false }), i, i === k - 1)).join("") + "</tbody></table>"; };
+  draw(0);
+  const played = rows.filter(r => r.done).length, per = 1200;
+  rows.forEach((r, i) => {
+    if (!r.done) return;
+    later(i * per, () => {
+      scene().play(el, replayFx(st, r, i), 1.3);
+      later(900, () => { draw(i + 1); $("bv").textContent = pyRepr(r.yours); $("bn").textContent = (i + 1) + "/" + rows.length; $("bl").textContent = pyRepr(r.label); });
+    });
+  });
+  const end = played * per + 300;
+  if (g.ok) later(end, () => shout(el, TH().scene === "cricket" ? "INDIA WIN!" : "ROUND COMPLETE!"));
+  else if (played) later(end, () => shout(el, "AWW..."));
+  return end + 400;
+}
+function checkRows(m) {
+  const rows = [];
+  m.tests.forEach(r => rows.push({ ok: r.ok, a: r.show, b: r.err ? "crashed" : pyRepr(r.yours), c: pyRepr(r.expect) }));
+  m.vars.forEach(v => rows.push({ ok: v.ok, a: v.name, b: pyRepr(v.yours), c: pyRepr(v.expect) }));
+  m.cases.forEach(c => {
+    const exp = c.vars.map(v => v.name + " = " + pyRepr(v.expect)).concat(c.output.map(o => "prints " + o)).join(", ");
+    const yours = c.err ? "crashed" : c.vars.map(v => v.name + " = " + pyRepr(v.yours)).concat(c.output.length ? ["printed " + ((c.stdout || "").trim().split("\n").filter(l => l).slice(-1)[0] || "nothing")] : []).join(", ");
+    rows.push({ ok: c.ok, a: "user types " + c.typed, b: yours, c: exp });
+  });
+  return rows;
+}
+function replayChecks(g) {
+  const rows = g.main ? checkRows(g.main) : [];
+  if (!rows.length) { $("trace").innerHTML = ""; return 200; }
+  const firstBad = rows.findIndex(r => !r.ok);
+  const draw = k => { $("trace").innerHTML = `<div class="lbl" style="margin-bottom:6px">CHECKS · THE CHECKER TRIES YOUR CODE</div><table class="tr"><thead><tr><th>CHECK</th><th>YOURS</th><th>SHOULD BE</th><th style="text-align:right"></th></tr></thead><tbody>${rows.map((r, i) => i < k
+      ? `<tr class="${r.ok ? "ok" : i === firstBad ? "first" : "no"}"><td>${esc(r.a)}</td><td><b>${esc(r.b)}</b></td><td>${esc(r.c)}</td><td class="m">${r.ok ? "✓" : "✗"}</td></tr>`
+      : `<tr><td>${esc(r.a)}</td><td>…</td><td>${esc(r.c)}</td><td></td></tr>`).join("")}</tbody></table>`; };
+  draw(0);
+  rows.forEach((r, i) => later(300 + i * 400, () => draw(i + 1)));
+  return 300 + rows.length * 400 + 200;
+}
+function finish(g) {
+  const s = sk(cur), t = tst(cur);
+  const got = t.answer ? 1 : 3 - (t.hints || 0);
+  const prevAward = s.award || 0, award = 20 + got * 10;
+  let gain = Math.max(0, award - prevAward);
+  s.award = Math.max(prevAward, award); s.stars = Math.max(s.stars || 0, got);
+  if (g.twistOk && !t.twist) { t.twist = true; gain += 20; }
+  s.lastGain = gain; s.lastStars = got;
+  addXp(gain); bumpStreak(); save();
+  later(1400, () => { if (stage === "code") { stage = "win"; renderAll(); } });
+}
+
+/* ---------- 04 WIN ---------- */
+let DOPEN = -1;
+function winStage(el) {
+  const s = SKILLS[cur], st = STEP(), k = sk(cur), t = tst(cur);
+  if (!k.stars) { el.innerHTML = '<div class="msg n">Finish the code stage to win this skill.</div><div class="row" style="margin-top:12px"><button class="btn acc" type="button" id="toCode2">Go to code →</button></div>'; $("toCode2").onclick = () => setStage("code"); return; }
+  const n = k.lastStars || k.stars, last = cur === N - 1;
+  const cols = ["#f0b44c", "#7be08f", "#b9b9f2", "#f08a7b", "#fff"];
+  const cf = Array.from({ length: 18 }, (_, i) => `<i class="cf" style="left:${i * 53 % 100}%;background:${cols[i % 5]};animation-duration:${2.2 + (i % 4) * .4}s;animation-delay:${(i * .37 % 2).toFixed(2)}s"></i>`).join("");
+  const star = on => `<svg width="38" height="38" viewBox="0 0 9 9" aria-hidden="true"><g fill="${on ? "#f0b44c" : "#4a4a4a"}"><rect x="4" width="1" height="2"/><rect x="3" y="2" width="3" height="1"/><rect y="3" width="9" height="2"/><rect x="2" y="5" width="5" height="1"/><rect x="1" y="6" width="3" height="3"/><rect x="5" y="6" width="3" height="3"/></g></svg>`;
+  const other = Object.keys(THEMES).find(x => x !== TK());
+  el.innerHTML = `<div class="win">${cf}<div class="lbl" style="color:#b5b5b5">${s.capstone ? "LEVEL 1 COMPLETE" : "SKILL " + (cur + 1) + " COMPLETE"}</div><h3>${last ? "YOU BUILT IT FROM SCRATCH!" : "WELL PLAYED!"}</h3>
+    <div style="color:#dadada;font-size:14px">${esc(s.name)}: done. ${last ? "That's every Level 1 skill, in one program you wrote yourself." : "Next: " + esc(SKILLS[cur + 1].name) + "."}</div>
+    <div class="stars" role="img" aria-label="${n} of 3 stars">${star(n > 0)}${star(n > 1)}${star(n > 2)}</div></div>
+    <div class="tiles"><div class="tile"><span class="lbl">XP THIS TIME</span><b>+${k.lastGain || 0}</b></div><div class="tile" style="background:var(--accs)"><span class="lbl">TROPHY</span><b style="font-size:17px">${esc(s.trophy.toUpperCase())}</b></div><div class="tile"><span class="lbl">BONUS TWIST</span><b style="font-size:17px">${t.twist ? "DONE ✓" : "OPEN · +20"}</b></div></div>
+    <div class="row" style="margin-top:14px">${last ? "" : `<button class="btn dark" type="button" id="next">Next: skill ${pad(cur + 2)} →</button>`}${k.stars < 3 || !t.twist ? `<button class="btn" type="button" id="again">${k.stars < 3 ? "Replay for 3 stars" : "Try the bonus twist"}</button>` : ""}<button class="btn" type="button" id="otherTheme">Practise it in ${esc(THEMES[other].name)}</button></div>
+    ${s.drills.length ? `<section class="sec"><h3>Lock it in: practice</h3><p>Two quick drills, +10 XP each.</p><div id="practice"></div></section>` : ""}
+    ${REVIEWS[cur] ? '<section class="sec"><h3>Review round</h3><p>Earlier skills, so they stick. +5 XP each.</p><div id="review"></div></section>' : ""}
+    ${s.capstone && TK() === "cricket" ? `<section class="sec"><h3>Play your simulator</h3><p>This runs your own play_over() and over_score().</p><div class="sim" id="sim">Press Bowl an over</div><div class="row" style="margin-top:10px"><button class="btn acc" type="button" id="simGo">Bowl an over</button></div></section>` : ""}
+    ${s.capstone ? `<section class="sec home"><h3>Run it on your own computer</h3><p>Everything so far ran in your browser. Real programmers run Python on their own machine. Here's how:</p>
+      <ol><li>Install Python from python.org (on Windows, tick "Add Python to PATH").</li><li>Copy your code below and save it in a file, like ${TK() === "cricket" ? "match.py" : "quiz.py"}.</li><li>Open a terminal in that folder and type: python ${TK() === "cricket" ? "match.py" : "quiz.py"}</li></ol>
+      <div class="row"><button class="btn" type="button" id="copyHome">Copy my code</button><span class="lbl" id="copied"></span></div>
+      <p style="margin-top:14px">Level 2 (dictionaries, files, data and more) is coming next. Tell us below what you'd like to build.</p></section>` : ""}`;
+  if ($("next")) $("next").onclick = () => go(cur + 1);
+  if ($("again")) $("again").onclick = () => { if (k.stars < 3) { t.hints = 0; t.answer = false; } save(); setStage("code"); };
+  $("otherTheme").onclick = () => { setTheme(other, true); setStage("watch"); };
+  renderPractice(); if (REVIEWS[cur]) renderReview();
+  if ($("simGo")) $("simGo").onclick = async () => {
+    if (t.code) await pyCall({ type: "run", src: t.code, cfg: JSON.stringify(checkConfig(st)) });
+    const r = await pyCall({ type: "eval", expr: "(lambda o: [o, over_score(o)])(play_over())" }, 4000);
+    $("sim").textContent = r.error ? "Couldn't run your functions: " + r.error : r.value[0].map(b => b).join("  ") + "   →  " + r.value[1] + " runs";
+  };
+  if ($("copyHome")) $("copyHome").onclick = async () => {
+    const extra = TK() === "quiz" ? '\n\nprint("Score:", play(["Capital of India?", "7 x 8?"], ["Delhi", "56"]))\n' : "";
+    try { await navigator.clipboard.writeText((t.code || st.task.solution) + extra); $("copied").textContent = "Copied."; } catch (e) { $("copied").textContent = "Copy didn't work here: select your code in the Code stage and copy it."; }
+  };
+}
+function renderPractice() {
+  const s = SKILLS[cur], k = sk(cur), box = $("practice"); if (!box) return;
+  k.drills = k.drills || {}; k.dcode = k.dcode || {};
+  box.innerHTML = s.drills.map((d, i) => `<div class="drill${k.drills[i] ? " ok" : ""}"><div class="row" style="justify-content:space-between"><span class="lbl">DRILL ${i + 1} · ${DRILL_LABEL[d.kind]}${k.drills[i] ? " · DONE ✓" : " · +10 XP"}</span>${DOPEN === i ? "" : `<button class="btn" type="button" data-dopen="${i}">${k.drills[i] ? "Try again" : "Try it"}</button>`}</div>
+    <p style="margin:8px 0 0;font-size:14px">${esc(d.text)}</p>
+    ${DOPEN === i ? `${d.check.inputs ? `<div class="feed" style="margin-top:10px"><span class="lbl">THE USER WILL TYPE</span><br>${d.check.inputs.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : ""}<div class="ed" style="margin-top:10px"><textarea id="ded" spellcheck="false" autocapitalize="off" aria-label="Drill code editor">${esc(k.dcode[i] != null ? k.dcode[i] : d.starter)}</textarea></div>
+      <div class="row" style="margin-top:10px"><button class="btn acc" type="button" id="drun">▶ Run</button><button class="btn" type="button" id="dans">Show answer (no XP)</button><button class="btn" type="button" id="dclose">Close</button></div><div class="res" id="dres"></div>` : ""}</div>`).join("");
+  box.querySelectorAll("[data-dopen]").forEach(b => b.onclick = () => { DOPEN = +b.dataset.dopen; renderPractice(); $("ded").focus(); });
+  if (DOPEN < 0) return;
+  const d = s.drills[DOPEN], ed = $("ded"), i = DOPEN;
+  ed.addEventListener("input", () => { k.dcode[i] = ed.value; saveSoon(); });
+  const run = async () => {
+    const btn = $("drun"); if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = PY.ready ? "Running…" : "Loading Python…";
+    const it = drillItem(d), src = ed.value;
+    const res = await pyCall({ type: "run", src, cfg: JSON.stringify(checkConfig(it)) });
+    if (!$("dres")) return;
+    btn.disabled = false; btn.textContent = "▶ Run";
+    const g = grade(it, res, src), rows = g.main ? checkRows(g.main) : [];
+    $("dres").innerHTML = (rows.length ? `<table class="tr"><thead><tr><th>CHECK</th><th>YOURS</th><th>SHOULD BE</th><th></th></tr></thead><tbody>${rows.map(r => `<tr class="${r.ok ? "ok" : "no"}"><td>${esc(r.a)}</td><td><b>${esc(r.b)}</b></td><td>${esc(r.c)}</td><td class="m">${r.ok ? "✓" : "✗"}</td></tr>`).join("")}</tbody></table>` : "")
+      + (g.stdout ? `<div class="out">${esc(g.stdout)}</div>` : "") + `<div class="msg ${g.ok ? "ok" : g.error ? "bad" : "warn"}">${g.ok ? "Nailed it! " : ""}${esc(g.coach)}</div>`;
+    if (g.ok && !k.drills[i]) { k.drills[i] = true; if (!(k.dpeek && k.dpeek[i])) addXp(10); save(); later(1200, () => { DOPEN = -1; renderPractice(); }); }
+  };
+  edKeys(ed, run);
+  $("drun").onclick = run;
+  $("dans").onclick = () => { ed.value = d.solution; k.dcode[i] = d.solution; k.dpeek = Object.assign({}, k.dpeek, { [i]: true }); save(); };
+  $("dclose").onclick = () => { DOPEN = -1; renderPractice(); };
+}
+function renderReview() {
+  const qs = REVIEWS[cur], k = sk(cur), box = $("review"); if (!box) return;
+  k.rev = k.rev || {};
+  box.innerHTML = qs.map((q, j) => { const a = k.rev[j];
+    return `<div class="revq"><p>${j + 1}. ${esc(q.q)}</p><div class="opts">${q.options.map((o, x) => `<button type="button" data-rq="${j}" data-ro="${x}" class="${a == null ? "" : x === q.answer ? "right" : x === a ? "wrong" : ""}">${esc(o)}</button>`).join("")}</div>
+    ${a == null ? "" : `<div class="msg ${a === q.answer ? "ok" : "warn"}" style="margin-top:8px">${a === q.answer ? "Right. " : "Not quite. "}${esc(q.explain)}</div>`}</div>`; }).join("");
+  box.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => {
+    const j = +b.dataset.rq; if (k.rev[j] != null) return;
+    k.rev[j] = +b.dataset.ro; if (k.rev[j] === qs[j].answer) addXp(5); save(); renderReview();
+  });
+}
+
+/* ---------- clicks, feedback, trophies ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.step != null) { const i = +b.dataset.step; if (unlocked(i)) go(i); else b.querySelector(".t").textContent = "Finish skill " + i + " first to unlock this one."; }
+  else if (b.dataset.stage) setStage(b.dataset.stage);
+  else if (b.dataset.themePick) setTheme(b.dataset.themePick);
+  else if (b.dataset.fb) { prog.feedback[cur] = Object.assign({}, prog.feedback[cur], { v: b.dataset.fb, stage, theme: TK(), at: Date.now(), sent: false }); save(); renderFeedback(); sendFeedback(); }
+  else if (b.id === "fbsend") { const f = prog.feedback[cur]; f.t = $("fbtext").value.slice(0, 300); f.sent = true; save(); renderFeedback(); sendFeedback(); }
+});
+$("startBtn").onclick = () => {
+  if (!prog.theme) { $("pickmsg").textContent = "Pick a story first ↑"; const f = document.querySelector("[data-theme-pick]"); if (f) f.focus(); return; }
+  const next = SKILLS.findIndex((s, i) => !isDone(i));
+  go(next < 0 ? 0 : next); $("card").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+$("howBtn").onclick = () => { prog.howOpen = $("how").hidden; setHow(prog.howOpen); save(); };
+$("trophyBtn").onclick = () => {
+  $("tro").innerHTML = SKILLS.map((s, i) => `<div class="${isDone(i) ? "got" : ""}">${isDone(i) ? "★ " : "☆ "}${esc(s.trophy)}<br><small>${esc(s.name)}</small></div>`).join("");
+  $("dlg").classList.add("open"); $("dlgx").focus();
+};
+$("dlgx").onclick = () => $("dlg").classList.remove("open");
+$("dlg").onclick = e => { if (e.target === $("dlg")) $("dlg").classList.remove("open"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("dlg").classList.remove("open"); });
+$("preview").onclick = () => { prog.preview = !prog.preview; $("preview").textContent = prog.preview ? "Lock skills again" : "Open every skill (preview)"; save(); renderLadder(); };
+$("resetAll").onclick = () => {
+  if ($("resetAll").dataset.sure) { prog = Object.assign(load(), { xp: 0, skills: {}, streak: { last: "", days: 0 }, feedback: {} }); save(); delete $("resetAll").dataset.sure; $("resetAll").textContent = "Reset my progress"; go(0, "watch"); }
+  else { $("resetAll").dataset.sure = "1"; $("resetAll").textContent = "Click again to wipe your progress"; }
+};
+
+/* ---------- optional shared storage ---------- */
+let DB = null, UID = null, dbTimer = null;
+function syncDb() {
+  if (!DB || !UID) return;
+  clearTimeout(dbTimer);
+  dbTimer = setTimeout(() => { DB.collection("data/users/" + UID).doc("ladder").set({ xp: prog.xp, skills: prog.skills, streak: prog.streak, theme: prog.theme, at: Date.now() }).catch(() => {}); }, 1500);
+}
+function sendFeedback() {
+  if (!DB || !UID) return;
+  const fb = {};
+  Object.keys(prog.feedback).forEach(k => { const f = prog.feedback[k]; fb["skill" + (+k + 1)] = { v: f.v, t: f.t || "", stage: f.stage || "", theme: f.theme || "", at: f.at || 0 }; });
+  DB.doc("feedback/" + UID).set({ skills: fb, done: SKILLS.filter((s, i) => isDone(i)).length, theme: prog.theme, at: Date.now() }).catch(() => {});
+}
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!db || !user) return;
+    UID = await user.id(); DB = db;
+    const snap = await db.collection("data/users/" + UID).doc("ladder").get();
+    const remote = snap && (typeof snap.data === "function" ? snap.data() : snap);
+    if (remote && remote.xp > prog.xp) { Object.assign(prog, { xp: remote.xp, skills: remote.skills || prog.skills, streak: remote.streak || prog.streak, theme: remote.theme || prog.theme }); try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} renderAll(); }
+  } catch (e) { DB = null; }
+})();
+
+/* ---------- start ---------- */
+$("preview").textContent = prog.preview ? "Lock skills again" : "Open every skill (preview)";
+const h = (location.hash.match(/^#skill-(\d+)$/) || [])[1];
+let first = h ? Math.min(N, Math.max(1, +h)) - 1 : SKILLS.findIndex((s, i) => !isDone(i));
+if (first < 0 || !unlocked(first)) { const n = SKILLS.findIndex((s, i) => !isDone(i)); first = n < 0 ? 0 : n; }
+go(first);
+window.addEventListener("hashchange", () => { const m = (location.hash.match(/^#skill-(\d+)$/) || [])[1]; if (m && +m - 1 !== cur) go(+m - 1); });
+setTimeout(pyStart, 1200);
+}
+</script>
+</body>
+</html>
