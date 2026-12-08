@@ -13,8 +13,7 @@
    PICTURE: a pixel scene that plays the code, beside the code itself
    COLOUR and TYPE: stone stripes, ink black, one lavender accent; JetBrains Mono throughout (the user's chosen look)
    LAYOUT: intro with story picker, then skill map on the left and one lesson card on the right */
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f2,#141414);--stripe:light-dark(#e7e7e7,#1b1b1b);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#141414,#ededed);--soft:light-dark(#4a4a4a,#b9b9b9);--line:light-dark(#d9d9d9,#333);--chip:light-dark(#ececec,#2a2a2a);--acc:#b9b9f2;--accs:light-dark(#e7e7fc,#2c2c4a);--acc-ink:light-dark(#3d3da8,#c9c9ff);--ok:light-dark(#e3f4e8,#173322);--okink:light-dark(#1e5a2e,#8fe0a6);--warn:light-dark(#fbefd9,#3a2c10);--warnink:light-dark(#6e4508,#f2c57a);--bad:light-dark(#fbe3df,#3d1814);--badink:light-dark(#8a1c14,#ffaaa0)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f2f2f2;--stripe:#e7e7e7;--card:#fff;--ink:#141414;--soft:#4a4a4a;--line:#d9d9d9;--chip:#ececec;--acc:#b9b9f2;--accs:#e7e7fc;--acc-ink:#3d3da8;--ok:#e3f4e8;--okink:#1e5a2e;--warn:#fbefd9;--warnink:#6e4508;--bad:#fbe3df;--badink:#8a1c14}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace;background:repeating-linear-gradient(135deg,var(--bg) 0 14px,var(--stripe) 14px 15px);overflow-x:clip;min-height:100vh}
 button,textarea,input{font:inherit;color:inherit}
@@ -35,31 +34,48 @@ button{cursor:pointer}
 <body>
 <style>
 .top{background:var(--card);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-block:12px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-right:auto}
+.top{position:sticky;top:0;z-index:10}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-block:10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:4px;margin-right:auto}
+.nav a{color:var(--soft);text-decoration:none;font-size:13px;padding:10px 12px;min-height:40px;display:flex;align-items:center}
+.nav a.on{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
+.stats{display:flex;gap:8px;align-items:center}.stat{white-space:nowrap}
+@media(max-width:640px){.logo span,.lvt,.lvl,.sw{display:none}.top .wrap{gap:6px}.stat{padding:8px 9px;min-height:38px}.nav a{padding:10px 8px}}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 12px;border:1px solid var(--line);background:var(--card);min-height:40px}
 .stat.xp{background:var(--acc);color:#141414;border-color:#8c8de0}
 .lvl{width:46px;height:6px;background:#fff;border:1px solid #141414}.lvl i{display:block;height:100%;background:#141414}
-.pystat{font-size:12px;color:var(--soft)}
+.pystat{font-size:12px;color:var(--soft);margin-left:auto;text-align:right}
 </style>
 <header class="top"><div class="wrap">
-  <div class="logo"><svg width="22" height="26" viewBox="0 0 13 15" aria-hidden="true"><rect width="3" height="15" fill="currentColor"/><rect x="10" width="3" height="15" fill="currentColor"/><rect x="3" y="2" width="7" height="2" fill="currentColor"/><rect x="3" y="6.5" width="7" height="2" fill="currentColor"/><rect x="3" y="11" width="7" height="2" fill="currentColor"/></svg>PROJECT LADDER</div>
-  <span class="pystat" id="pystat" title="Your code runs on your own device. Nothing is sent to a server.">Python in your browser: waiting</span>
-  <span class="stat" title="Days in a row with a finished skill"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="5" width="4" height="4" fill="#e0692b"/><rect x="3" y="4" width="8" height="5" fill="#e0692b"/><rect x="2" y="9" width="10" height="5" fill="#e0692b"/></svg><span id="streak">0 day streak</span></span>
-  <button class="stat" id="trophyBtn" type="button"><svg width="14" height="14" viewBox="0 0 7 7" aria-hidden="true"><rect x="1" width="5" height="3" fill="currentColor"/><rect x="3" y="3" width="1" height="2" fill="currentColor"/><rect x="2" y="5" width="3" height="2" fill="currentColor"/></svg><span id="trophies">0 trophies</span></button>
-  <span class="stat xp" title="XP: points for finishing things. Every 100 XP is a new level."><span id="xp">0 XP</span> · <span id="lvl">LVL 1</span><span class="lvl" aria-hidden="true"><i id="lvlbar" style="width:0"></i></span></span>
+  <a class="logo" href="#home"><svg width="22" height="26" viewBox="0 0 13 15" aria-hidden="true"><rect width="3" height="15" fill="currentColor"/><rect x="10" width="3" height="15" fill="currentColor"/><rect x="3" y="2" width="7" height="2" fill="currentColor"/><rect x="3" y="6.5" width="7" height="2" fill="currentColor"/><rect x="3" y="11" width="7" height="2" fill="currentColor"/></svg><span>PROJECT LADDER</span></a>
+  <nav class="nav" aria-label="Main"><a href="#home" data-nav="home">Home</a><a href="#map" data-nav="map">Skills</a></nav>
+  <div class="stats">
+    <span class="stat" title="Days in a row with a finished skill"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="5" width="4" height="4" fill="#e0692b"/><rect x="3" y="4" width="8" height="5" fill="#e0692b"/><rect x="2" y="9" width="10" height="5" fill="#e0692b"/></svg><span id="streak">0</span></span>
+    <button class="stat" id="trophyBtn" type="button" aria-label="Trophies"><svg width="14" height="14" viewBox="0 0 7 7" aria-hidden="true"><rect x="1" width="5" height="3" fill="currentColor"/><rect x="3" y="3" width="1" height="2" fill="currentColor"/><rect x="2" y="5" width="3" height="2" fill="currentColor"/></svg><span id="trophies">0</span></button>
+    <span class="stat xp" title="XP: points for finishing things. Every 100 XP is a new level."><span id="xp">0 XP</span><span class="lvt"> · <span id="lvl">LVL 1</span></span><span class="lvl" aria-hidden="true"><i id="lvlbar" style="width:0"></i></span></span>
+  </div>
 </div></header>
 
 <style>
 .hero{padding-top:40px;padding-bottom:8px}
 .hero h1{margin:10px 0 0;font-size:clamp(30px,4.6vw,52px);font-weight:500;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;max-width:22ch}
-.hero>p{margin:12px 0 0;font-size:15px;max-width:66ch;color:var(--soft)}
-.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
-.th{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--card);padding:0;min-height:44px}
+.hero p{margin:12px 0 0;font-size:15px;max-width:52ch;color:var(--soft)}
+.heroin{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center}.heroin>div{flex:1 1 440px}
+.goal{flex:1 1 320px;margin:0;border:1px solid var(--line);background:var(--card);padding:16px}
+.gboard{background:#141414;color:#7be08f;font-size:clamp(20px,2.4vw,26px);font-weight:700;padding:18px 12px;text-align:center;margin-top:10px}
+.goal figcaption{font-size:12px;color:var(--soft);margin-top:10px}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin-top:10px;max-width:900px}
+.th{display:flex;flex-direction:row;align-items:stretch;text-align:left;border:1px solid var(--line);background:var(--card);padding:0;min-height:104px}
+.th:hover{border-color:var(--ink)}
 .th.on{border:2px solid var(--ink);box-shadow:0 0 0 4px var(--acc)}
-.th .pv{height:120px;position:relative;overflow:hidden}
-.th .tx{padding:14px 16px}.th .tx b{display:block;font-weight:500;font-size:17px}.th .tx span{display:block;font-size:13px;color:var(--soft);margin-top:4px}
-.th .sel{font-size:12px;margin-top:10px;display:inline-block;padding:3px 8px;background:var(--chip)}
+.th .pv{flex:0 0 140px;position:relative;overflow:hidden}
+.th .pv .scene{height:100%!important;border:0}
+.th .pv .qz .qc,.th .pv .qz .lights,.th .pv .qz .sc{display:none}.th .pv .qz .op{top:50%;bottom:auto;transform:translateY(-50%);left:12%;right:12%;gap:5px}.th .pv .qz .op i{padding:4px 0;font-size:11px}
+.th .tx{padding:12px 14px;display:flex;flex-direction:column;justify-content:center}.th .tx b{display:block;font-weight:500;font-size:16px}.th .tx span{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.th .sel{font-size:12px;margin-top:8px;display:inline-block;align-self:flex-start;padding:3px 8px;background:var(--chip)}
+.pickh{margin:28px 0 0;font-size:12px}
+@media(max-width:600px){.th .pv{flex-basis:104px}.th{min-height:92px}}
 .th.on .sel{background:var(--acc);color:#141414}
 .prog{display:flex;align-items:center;gap:14px;margin-top:20px;max-width:560px;font-size:13px}
 .prog .bar{flex:1;height:10px;background:var(--card);border:1px solid var(--soft)}.prog .bar i{display:block;height:100%;background:var(--ink);transition:width .6s}
@@ -71,15 +87,23 @@ button{cursor:pointer}
 .gloss{font-size:12px;color:var(--soft);margin:10px 0 0}.gloss b{font-weight:500;color:var(--ink)}
 #pickmsg{font-size:13px;color:var(--badink)}
 </style>
+<main id="vHome" class="view">
 <section class="wrap hero">
+  <div class="heroin"><div>
   <div class="lbl">FREE PYTHON COURSE FOR BEGINNERS · NO SIGNUP · NOTHING TO INSTALL</div>
   <h1>Learn Python by building something you care about</h1>
   <p>12 skills, 10 minutes each. Pick a story: you watch each skill happen in it, then write the code yourself.</p>
-  <div class="themes" id="themes" role="group" aria-label="Pick your story"></div>
-  <div class="row" style="margin-top:20px"><button class="btn dark" type="button" id="startBtn">Start skill 1 →</button><button class="btn" type="button" id="howBtn" aria-expanded="true" aria-controls="how">How it works</button><span id="pickmsg" aria-live="polite"></span></div>
-  <div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptext">0 / 13 skills</span></div>
+  </div>
+  <figure class="goal" aria-label="What you will build"><div class="lbl">WHAT YOU'LL BUILD</div>
+    <div class="code" style="margin-top:8px"><div><span class="n">1</span>for ball in over:</div><div class="on"><span class="n">2</span>    total = total + ball</div><div><span class="n">3</span>print("INDIA", total)</div></div>
+    <div class="gboard" id="gboard">INDIA 13/0 · WON</div>
+    <figcaption id="gcap">Your code runs the scoreboard. Real Python, in your browser.</figcaption></figure>
+  </div>
+  <h2 class="lbl pickh" id="pickh">PICK YOUR STORY</h2>
+  <div class="themes" id="themes" role="group" aria-labelledby="pickh"></div>
+  <div class="row" style="margin-top:20px"><button class="btn dark" type="button" id="startBtn">Start skill 1 →</button><a class="btn" href="#map" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">See all 12 skills</a><span id="pickmsg" aria-live="polite"></span></div>
 </section>
-<section class="wrap how" id="how" aria-label="How it works">
+<section class="wrap how" id="how" aria-labelledby="howh"><h2 id="howh" class="lbl" style="margin:28px 0 0;font-size:12px">HOW EVERY SKILL WORKS</h2>
   <ol class="howg">
     <li><svg viewBox="0 0 8 8" aria-hidden="true"><rect x="2" y="1" width="1" height="6"/><rect x="3" y="2" width="1" height="4"/><rect x="4" y="3" width="1" height="2"/></svg><b>01 · WATCH</b>See the code play out as a story.</li>
     <li><svg viewBox="0 0 8 8" aria-hidden="true"><rect x="2" y="1" width="4" height="1"/><rect x="5" y="2" width="1" height="2"/><rect x="3" y="4" width="2" height="1"/><rect x="3" y="6" width="2" height="1"/></svg><b>02 · PREDICT</b>Guess what happens. No penalty.</li>
@@ -87,8 +111,40 @@ button{cursor:pointer}
     <li><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" width="1" height="2"/><rect x="3" y="2" width="3" height="1"/><rect y="3" width="9" height="2"/><rect x="2" y="5" width="5" height="1"/><rect x="1" y="6" width="3" height="3"/><rect x="5" y="6" width="3" height="3"/></svg><b>04 · WIN</b>Stars, XP, then two quick drills.</li>
   </ol>
 </section>
+<div style="height:60px"></div>
+</main>
+
+<main id="vMap" class="view wrap" hidden>
+  <div class="maphead"><div><div class="lbl" id="mapStory">YOUR STORY</div><h1>Your path</h1><p id="mapSub"></p></div><div class="mapside"><div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptext">0 / 13 skills</span></div><button class="btn" type="button" id="mapSwap"></button></div></div>
+  <ol class="path" id="ladder" aria-label="Skills"></ol>
+</main>
 
 <style>
+.view[hidden]{display:none}
+.maphead{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding:40px 0 24px}
+.maphead h1{margin:6px 0 4px;font-size:clamp(30px,4vw,44px);font-weight:500;line-height:1.1}
+.maphead p{margin:0;color:var(--soft);font-size:14px}
+.mapside{display:flex;flex-direction:column;gap:10px;align-items:flex-end;min-width:min(100%,320px)}.mapside .prog{margin:0;width:100%}
+.path{list-style:none;margin:0 0 60px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.path li{display:flex}
+.path button{flex:1;text-align:left;padding:16px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:6px;min-height:168px}
+.path button:hover{border-color:var(--ink)}
+.path .top2{display:flex;justify-content:space-between;align-items:center}
+.path .num{font-size:26px;font-weight:700;line-height:1}
+.path .state{font-size:11px;padding:3px 8px;background:var(--chip)}
+.path .k{font-size:16px;font-weight:500;margin-top:6px}
+.path .t{font-size:12px;color:var(--soft);line-height:1.5}
+.path .st{font-size:12px;color:var(--acc-ink);margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.path li.done button{background:#f7f7fd}.path li.done .state{background:var(--ok);color:var(--okink)}
+.path li.next button{border:2px solid var(--ink);box-shadow:0 0 0 4px var(--acc)}.path li.next .state{background:var(--acc);color:#141414}
+.path li.locked button{background:transparent;border-style:dashed}.path li.locked .num,.path li.locked .k{color:var(--soft)}
+.path li.cap{grid-column:1/-1}.path li.cap button{background:#141414;color:#fff;min-height:120px}.path li.cap .t{color:#cfcfcf}.path li.cap .st{color:#c9c9ff;border-color:#333}
+.path li.lv2 button{border-style:dashed;background:transparent;cursor:default}
+.path li.cap.locked .k{color:#fff}.path li.cap .state{background:#333;color:#ddd}.path li.cap.next .state{background:var(--acc);color:#141414}.path li.cap .num{color:#f0b44c}
+@media(max-width:600px){.path{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.path button{min-height:0;padding:12px}.path .num{font-size:20px}.path .k{font-size:14px;margin-top:2px}.path li:not(.next):not(.cap) .t,.path li:not(.next):not(.cap) .st{display:none}.path li.next{grid-column:1/-1}.path .state{font-size:10px;padding:2px 6px}}
+.lbar{display:flex;align-items:center;gap:14px;padding:16px 0}
+.lbt{display:flex;flex-direction:column;line-height:1.3}.lbt span{font-size:11px;color:var(--soft)}.lbt b{font-weight:500;font-size:14px}
+@media(max-width:600px){.lbar .pystat{display:none}}
 .grid{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;padding-block:28px 60px}
 .ladder{flex:1 1 250px;max-width:300px;list-style:none;margin:0;padding:0 0 0 22px;border-left:1px solid var(--soft);display:flex;flex-direction:column;gap:4px}
 .ladder li{position:relative}
@@ -105,7 +161,7 @@ button{cursor:pointer}
 .ladder .s{font-size:12px;color:#c58a12;margin-left:8px}
 .ladder .lv2{border:1px dashed var(--soft);padding:10px;font-size:12px;color:var(--soft);margin-top:10px}
 @media(max-width:900px){.ladder{max-width:none;flex-basis:100%;flex-direction:row;overflow-x:auto;border-left:0;padding:0 0 6px;gap:8px;scroll-snap-type:x mandatory}.ladder li{flex:0 0 210px;scroll-snap-align:start}.ladder li::before{display:none}.ladder .lv2{margin-top:0}}
-.card{flex:999 1 600px;background:var(--card);border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line)}
 .head{padding:28px 32px 18px}
 .head h2{margin:8px 0 6px;font-size:clamp(22px,3vw,30px);font-weight:500;line-height:1.25}
 .head p{margin:0;font-size:14px;color:var(--soft);max-width:70ch}
@@ -119,8 +175,8 @@ button{cursor:pointer}
 .body{padding:20px 32px 8px}
 @media(max-width:600px){.head,.tabs,.body{padding-left:16px;padding-right:16px}.head{padding-top:20px}.tabs b{font-size:12px}.guide{margin:14px 16px 0}}
 </style>
-<div class="wrap grid">
-  <ol class="ladder" id="ladder" aria-label="Skills"></ol>
+<main id="vLesson" class="view wrap" hidden>
+  <div class="lbar"><a class="btn" href="#map" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">← All skills</a><div class="lbt"><span id="lbarNum"></span><b id="lbarName"></b></div><span class="pystat" id="pystat" title="Your code runs on your own device. Nothing is sent to a server.">Python: waiting</span></div>
   <article class="card" id="card">
     <div class="head"><div id="chips"></div><h2 id="stitle">Loading the lesson…</h2><p class="learn" id="slearn"></p><p id="sstory"></p></div>
     <nav class="tabs" id="tabs" aria-label="Lesson stages"></nav>
@@ -128,7 +184,8 @@ button{cursor:pointer}
     <div class="body" id="stage"></div>
     <div id="fb"></div>
   </article>
-</div>
+  <div class="row" style="justify-content:space-between;margin:16px 0 60px"><button class="btn" type="button" id="prevSkill">← Previous skill</button><button class="btn" type="button" id="nextSkill">Next skill →</button></div>
+</main>
 
 <style>
 .idea{border:1px solid var(--line);background:var(--card);display:flex;flex-wrap:wrap;gap:6px 24px;padding:16px 18px;margin-bottom:16px;box-shadow:inset 4px 0 var(--acc)}
@@ -175,7 +232,7 @@ details.tw summary{cursor:pointer;min-height:28px}
 .qz .op i.ok{background:#2f8f4e;border-color:#7be08f}.qz .op i.no{background:#a3261c;border-color:#f08a7b}
 .qz svg.host{position:absolute;left:10px;bottom:10px}
 .scene.small .qz-x{display:none}
-.th .pv .qz .qc{top:24px;min-height:0;padding:4px 8px;font-size:11px;border-width:2px}.th .pv .qz .op{bottom:8px;gap:4px}.th .pv .qz .op i{padding:1px;font-size:11px}.th .pv .qz .sc{display:none}
+
 /* rest */
 .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;background:#141414;color:#fff;padding:8px 4px}
 .board small{display:block;font-size:10px;color:#b5b5b5}.board b{font-size:20px;overflow-wrap:anywhere}
@@ -1295,24 +1352,33 @@ function renderStats() {
   $("lvl").textContent = "LVL " + (Math.floor(prog.xp / 100) + 1);
   $("lvlbar").style.width = (prog.xp % 100) + "%";
   const alive = prog.streak.last === today() || prog.streak.last === yesterday();
-  $("streak").textContent = (alive ? prog.streak.days : 0) + " day streak";
-  $("trophies").textContent = done + (done === 1 ? " trophy" : " trophies");
+  const sd = alive ? prog.streak.days : 0;
+  $("streak").innerHTML = sd + '<span class="sw">' + (sd === 1 ? " day" : " days") + "</span>";
+  $("trophies").textContent = done;
+  if (!$("pbar")) return;
   $("pbar").style.width = (done / N * 100) + "%";
   $("ptext").textContent = done + " / " + N + " skills";
 }
 const stars = n => n ? "★★★".slice(0, n) + "☆☆☆".slice(0, 3 - n) : "";
 function renderThemes() {
   $("themes").innerHTML = Object.entries(THEMES).map(([k, t]) => `<button type="button" class="th${prog.theme === k ? " on" : ""}" data-theme-pick="${k}" aria-pressed="${prog.theme === k}">
-    <div class="pv">${SCENES[t.scene].html(true).replace('class="scene', 'style="height:120px" class="scene')}</div>
+    <div class="pv">${SCENES[t.scene].html(true)}</div>
     <div class="tx"><b>${esc(t.name)}</b><span>${esc(t.blurb)}</span><span class="sel">${prog.theme === k ? "Your story ✓" : "Pick this story"}</span></div></button>`).join("");
 }
 function renderLadder() {
+  const next = SKILLS.findIndex((s, i) => !isDone(i));
+  $("mapStory").textContent = "YOUR STORY: " + TH().name.toUpperCase();
+  $("mapSub").textContent = next < 0 ? "Every Level 1 skill is done. Replay any skill for 3 stars." : "Next up: " + SKILLS[next].name + ". Each skill takes about 10 minutes.";
+  const other = Object.keys(THEMES).find(k => k !== TK());
+  $("mapSwap").textContent = "Switch to " + THEMES[other].name;
+  $("mapSwap").onclick = () => setTheme(other, true);
   $("ladder").innerHTML = SKILLS.map((s, i) => {
-    const st = prog.skills[i] || {};
-    const cls = i === cur ? "now" : isDone(i) ? "done" : unlocked(i) ? "" : "locked";
-    return `<li class="${cls}"><button type="button" data-step="${i}" aria-current="${i === cur ? "step" : "false"}"><span class="chip"${i === cur ? ' style="background:var(--acc);color:#141414"' : ""}>${s.capstone ? "CAPSTONE" : "SKILL " + pad(i + 1)}</span>${st.stars ? `<span class="s" aria-label="${st.stars} of 3 stars">${stars(st.stars)}</span>` : unlocked(i) ? "" : '<span class="s" style="color:var(--soft)">locked</span>'}
-      <span class="k">${esc(s.name)}</span>${i === cur ? `<span class="t">${esc(s.teaches)}</span><span class="st">${esc(STEP(i).title)}</span>` : ""}</button></li>`;
-  }).join("") + `<li class="lv2"><b style="font-weight:500">LEVEL 2 · COMING SOON</b><br>Dictionaries, files, data and more.</li>`;
+    const st = prog.skills[i] || {}, done = isDone(i), open = unlocked(i);
+    const cls = (s.capstone ? "cap " : "") + (done ? "done" : i === next ? "next" : open ? "" : "locked");
+    const state = done ? stars(st.stars) : i === next ? "NEXT UP" : open ? "OPEN" : "LOCKED";
+    return `<li class="${cls}"><button type="button" data-step="${i}"><span class="top2"><span class="num">${s.capstone ? "★" : pad(i + 1)}</span><span class="state">${state}</span></span>
+      <span class="k">${esc(s.name)}</span><span class="t">${esc(s.teaches)}</span><span class="st">${esc(STEP(i).title)}</span></button></li>`;
+  }).join("") + `<li class="lv2"><button type="button" disabled><span class="top2"><span class="num">L2</span><span class="state">COMING SOON</span></span><span class="k">Level 2</span><span class="t">Dictionaries, files, data and more.</span></button></li>`;
 }
 const GUIDE = {
   watch: "<b>1 of 4 · Watch:</b> read the idea, then press Play.",
@@ -1322,8 +1388,12 @@ const GUIDE = {
 };
 function renderHead() {
   const s = SKILLS[cur], st = STEP(), t = tst(cur), other = Object.keys(THEMES).find(k => k !== TK());
-  $("chips").innerHTML = `<span class="chip">${s.capstone ? "CAPSTONE" : "SKILL " + pad(cur + 1) + " OF 12"}</span> <span class="chip" style="background:none;border:1px solid var(--line)">STORY: ${esc(TH().name.toUpperCase())}</span> <button type="button" class="chip" id="swapTheme" style="border:1px solid var(--line);background:var(--card);cursor:pointer;min-height:28px">Switch to ${esc(THEMES[other].name)}</button>`;
+  $("chips").innerHTML = `<span class="chip" style="background:none;border:1px solid var(--line)">STORY: ${esc(TH().name.toUpperCase())}</span> <button type="button" class="chip" id="swapTheme" style="border:1px solid var(--line);background:var(--card);cursor:pointer;min-height:28px">Switch to ${esc(THEMES[other].name)}</button>`;
   $("stitle").textContent = st.title;
+  $("lbarNum").textContent = s.capstone ? "CAPSTONE" : "SKILL " + (cur + 1) + " OF 12";
+  $("lbarName").textContent = s.name;
+  $("prevSkill").disabled = cur === 0; $("nextSkill").disabled = cur === N - 1 || !unlocked(cur + 1);
+  $("nextSkill").textContent = cur < N - 1 && !unlocked(cur + 1) ? "Next skill (finish this one first)" : "Next skill →";
   $("slearn").innerHTML = `<b>You'll learn:</b> ${esc(s.name)}`;
   $("sstory").textContent = st.story;
   $("tabs").innerHTML = STAGES.map((g, i) => {
@@ -1343,21 +1413,40 @@ function renderIntro() {
   const next = SKILLS.findIndex((s, i) => !isDone(i));
   const returning = Object.values(prog.skills).some(x => x.stars || Object.values(x.t || {}).some(y => y.watched || y.predicted != null));
   $("startBtn").textContent = !prog.theme ? "Start skill 1 →" : next < 0 ? "Review your skills →" : returning ? "Continue skill " + (next + 1) + " →" : "Start skill 1 →";
-  if (prog.howOpen == null) setHow(!returning); else setHow(prog.howOpen);
   renderThemes();
+  const q = TK() === "quiz" && prog.theme;
+  $("gboard").textContent = q ? "SCORE 40 · 4 / 5 RIGHT" : "INDIA 13/0 · WON";
+  document.querySelector(".goal .code").innerHTML = (q ? ["for p in points:", "    score = score + p", "print(\"SCORE\", score)"] : ["for ball in over:", "    total = total + ball", "print(\"INDIA\", total)"]).map((l, i) => `<div${i === 1 ? ' class="on"' : ""}><span class="n">${i + 1}</span>${esc(l)}</div>`).join("");
 }
-function setHow(open) { $("how").hidden = !open; $("howBtn").setAttribute("aria-expanded", String(open)); $("howBtn").textContent = open ? "Hide how it works" : "How it works"; }
 function setTheme(k, keepStage) { prog.theme = k; save(); $("pickmsg").textContent = ""; clearT(); DOPEN = -1; if (!keepStage && stage === "win" && !isDone(cur)) stage = "watch"; renderAll(); }
-function go(i, st) {
-  if (!unlocked(i)) return;
+let VIEW = "home", PENDING = null;
+function showView(v) {
+  VIEW = v;
+  ["home", "map", "lesson"].forEach(x => { $("v" + x[0].toUpperCase() + x.slice(1)).hidden = x !== v; });
+  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === v));
+  if (v !== "lesson") clearT();
+  window.scrollTo(0, 0);
+}
+function openSkill(i, st) {
   clearT(); DOPEN = -1; cur = i;
   const t = tst(i);
   stage = st || (isDone(i) ? "win" : t.watched ? (t.predicted != null ? "code" : "predict") : "watch");
-  if (location.hash !== "#skill-" + (i + 1)) history.replaceState(null, "", "#skill-" + (i + 1));
-  renderAll();
+  showView("lesson"); renderAll();
+}
+function go(i, st) {
+  if (!unlocked(i)) return;
+  if (!prog.theme) { prog.theme = "cricket"; save(); }
+  if (location.hash === "#skill-" + (i + 1)) openSkill(i, st);
+  else { PENDING = st || null; location.hash = "skill-" + (i + 1); }
+}
+function route() {
+  const m = (location.hash.match(/^#skill-(\d+)$/) || [])[1];
+  if (m) { const i = Math.min(N, Math.max(1, +m)) - 1; if (unlocked(i)) { const st = PENDING; PENDING = null; return openSkill(i, st); } location.hash = "map"; return; }
+  if (location.hash === "#map") { showView("map"); renderIntro(); renderStats(); renderLadder(); return; }
+  showView("home"); renderIntro(); renderStats();
 }
 function setStage(g) { clearT(); stage = g; renderHead(); renderStage(); }
-function renderAll() { renderIntro(); renderStats(); renderLadder(); renderHead(); renderStage(); renderFeedback(); }
+function renderAll() { renderIntro(); renderStats(); renderLadder(); if (VIEW === "lesson") { renderHead(); renderStage(); renderFeedback(); } }
 function renderStage() {
   const el = $("stage");
   if (stage === "watch") watchStage(el); else if (stage === "predict") predictStage(el); else if (stage === "code") codeStage(el); else winStage(el);
@@ -1452,7 +1541,7 @@ const WORKER = `let py=null;self.onmessage=async e=>{const d=e.data;
 if(d.type==='init'){let last='';for(const b of d.bases){try{importScripts(b+'pyodide.js');py=await loadPyodide({indexURL:b});py.runPython(d.harness);postMessage({type:'ready'});return;}catch(err){last=String(err&&err.message||err);}}postMessage({type:'fail',error:last});return;}
 try{const f=py.globals.get(d.type==='run'?'run_user':'call_expr');const r=d.type==='run'?f(d.src,d.cfg):f(d.expr);postMessage({type:'result',id:d.id,json:r});}
 catch(err){postMessage({type:'result',id:d.id,json:JSON.stringify({error:{type:'Internal',msg:String(err)}})});}};`;
-function pyStatus(t) { $("pystat").textContent = "Python in your browser: " + t; }
+function pyStatus(t) { $("pystat").textContent = "Python: " + t; }
 function pyReady(mode) { clearTimeout(PY.timer); PY.mode = mode; PY.ready = true; PY.failed = false; pyStatus("ready"); PY.wait.splice(0).forEach(f => f()); }
 function pyFail(why) {
   clearTimeout(PY.timer); PY.failed = true; PY.why = why || "unknown reason";
@@ -1662,7 +1751,7 @@ function finish(g) {
   if (g.twistOk && !t.twist) { t.twist = true; gain += 20; }
   s.lastGain = gain; s.lastStars = got;
   addXp(gain); bumpStreak(); save();
-  later(1400, () => { if (stage === "code") { stage = "win"; renderAll(); } });
+  later(1400, () => { if (stage === "code" && VIEW === "lesson") { stage = "win"; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); } });
 }
 
 /* ---------- 04 WIN ---------- */
@@ -1746,16 +1835,17 @@ document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.step != null) { const i = +b.dataset.step; if (unlocked(i)) go(i); else b.querySelector(".t").textContent = "Finish skill " + i + " first to unlock this one."; }
   else if (b.dataset.stage) setStage(b.dataset.stage);
-  else if (b.dataset.themePick) setTheme(b.dataset.themePick);
+  else if (b.dataset.themePick) { setTheme(b.dataset.themePick); $("startBtn").focus(); }
   else if (b.dataset.fb) { prog.feedback[cur] = Object.assign({}, prog.feedback[cur], { v: b.dataset.fb, stage, theme: TK(), at: Date.now(), sent: false }); save(); renderFeedback(); sendFeedback(); }
   else if (b.id === "fbsend") { const f = prog.feedback[cur]; f.t = $("fbtext").value.slice(0, 300); f.sent = true; save(); renderFeedback(); sendFeedback(); }
 });
 $("startBtn").onclick = () => {
   if (!prog.theme) { $("pickmsg").textContent = "Pick a story first ↑"; const f = document.querySelector("[data-theme-pick]"); if (f) f.focus(); return; }
   const next = SKILLS.findIndex((s, i) => !isDone(i));
-  go(next < 0 ? 0 : next); $("card").scrollIntoView({ behavior: "smooth", block: "start" });
+  go(next < 0 ? 0 : next);
 };
-$("howBtn").onclick = () => { prog.howOpen = $("how").hidden; setHow(prog.howOpen); save(); };
+$("prevSkill").onclick = () => go(cur - 1);
+$("nextSkill").onclick = () => go(cur + 1);
 $("trophyBtn").onclick = () => {
   $("tro").innerHTML = SKILLS.map((s, i) => `<div class="${isDone(i) ? "got" : ""}">${isDone(i) ? "★ " : "☆ "}${esc(s.trophy)}<br><small>${esc(s.name)}</small></div>`).join("");
   $("dlg").classList.add("open"); $("dlgx").focus();
@@ -1763,9 +1853,9 @@ $("trophyBtn").onclick = () => {
 $("dlgx").onclick = () => $("dlg").classList.remove("open");
 $("dlg").onclick = e => { if (e.target === $("dlg")) $("dlg").classList.remove("open"); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") $("dlg").classList.remove("open"); });
-$("preview").onclick = () => { prog.preview = !prog.preview; $("preview").textContent = prog.preview ? "Lock skills again" : "Open every skill (preview)"; save(); renderLadder(); };
+$("preview").onclick = () => { prog.preview = !prog.preview; $("preview").textContent = prog.preview ? "Lock skills again" : "Open every skill (preview)"; save(); renderLadder(); if (VIEW === "lesson") renderHead(); };
 $("resetAll").onclick = () => {
-  if ($("resetAll").dataset.sure) { prog = Object.assign(load(), { xp: 0, skills: {}, streak: { last: "", days: 0 }, feedback: {} }); save(); delete $("resetAll").dataset.sure; $("resetAll").textContent = "Reset my progress"; go(0, "watch"); }
+  if ($("resetAll").dataset.sure) { prog = Object.assign(load(), { xp: 0, skills: {}, streak: { last: "", days: 0 }, feedback: {} }); save(); delete $("resetAll").dataset.sure; $("resetAll").textContent = "Reset my progress"; location.hash = "home"; route(); }
   else { $("resetAll").dataset.sure = "1"; $("resetAll").textContent = "Click again to wipe your progress"; }
 };
 
@@ -1796,11 +1886,8 @@ function sendFeedback() {
 
 /* ---------- start ---------- */
 $("preview").textContent = prog.preview ? "Lock skills again" : "Open every skill (preview)";
-const h = (location.hash.match(/^#skill-(\d+)$/) || [])[1];
-let first = h ? Math.min(N, Math.max(1, +h)) - 1 : SKILLS.findIndex((s, i) => !isDone(i));
-if (first < 0 || !unlocked(first)) { const n = SKILLS.findIndex((s, i) => !isDone(i)); first = n < 0 ? 0 : n; }
-go(first);
-window.addEventListener("hashchange", () => { const m = (location.hash.match(/^#skill-(\d+)$/) || [])[1]; if (m && +m - 1 !== cur) go(+m - 1); });
+window.addEventListener("hashchange", route);
+route();
 setTimeout(pyStart, 1200);
 }
 </script>
