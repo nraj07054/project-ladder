@@ -878,11 +878,14 @@ print(score)
     check: { main: { vars: [{ name: "player", expect: "Priya" }, { name: "score", expect: 30 }] }, output: ["Priya", "30"] },
     twist: { text: "Double points round! Make bonus hold score * 2.", check: { main: { vars: [{ name: "bonus", expect: 60 }] } }, solution: "\nbonus = score * 2\n" } },
   { title: "Bonus round maths", story: "There are 20 questions. Priya got 17 right. Work out her percentage for the results screen.",
-    watch: { code: ["right = 7", "points = right * 10", "bonus = points // 4", "print(points + bonus)"], frames: () => [
-      F(0, { right: 7 }, { changed: "right" }),
-      F(1, { right: 7, points: 70 }, { pts: 70, changed: "points", note: "* multiplies: 7 right answers × 10 points each." }),
-      F(2, { right: 7, points: 70, bonus: 17 }, { changed: "bonus", note: "70 // 4 = 17. // divides and drops the decimal (17.5 → 17)." }),
-      F(3, { right: 7, points: 70, bonus: 17 }, { out: "87", pts: 87, shout: "87 POINTS" })] },
+    watch: { code: ["right = 7", "points = right * 10", "bonus = points // 4", "spare = points % 4", "avg = round(points / 3, 1)", "print(points + bonus)"], frames: () => {
+      return [
+      F(0, { right: 7 }, { q: "7 right answers", changed: "right", note: "Priya answered 7 questions right. That's stored in right." }),
+      F(1, { right: 7, points: 70 }, { q: "7 × 10 = 70 points", pts: 70, changed: "points", note: "* multiplies: 7 right answers × 10 points each = 70." }),
+      F(2, { right: 7, points: 70, bonus: 17 }, { q: "70 // 4 = 17 bonus", changed: "bonus", note: "70 / 4 would be 17.5. // divides and drops the decimal, so bonus is 17." }),
+      F(3, { right: 7, points: 70, bonus: 17, spare: 2 }, { q: "70 % 4 = 2 left over", changed: "spare", note: "% gives the remainder: 4 goes into 70 seventeen times (68), with 2 left over." }),
+      F(4, { right: 7, points: 70, bonus: 17, spare: 2, avg: 23.3 }, { q: "70 / 3 = 23.333… → 23.3", changed: "avg", note: "/ always gives a decimal: 23.3333… round(…, 1) keeps 1 decimal place: 23.3." }),
+      F(5, { right: 7, points: 70, bonus: 17, spare: 2, avg: 23.3 }, { q: "70 + 17 = 87", out: "87", pts: 87, shout: "87 POINTS", note: "print shows points + bonus. The score jumps to 87." })]; } },
     predict: Q("What does 17 % 5 give?", ["3", "2", "3.4"], 1, "% gives the remainder: 17 = 3 × 5 + 2."),
     plan: ["Divide right by total", "Multiply by 100", "Round to 1 decimal", "Store it in percent"],
     task: { text: "Make percent hold Priya's score as a percentage, rounded to 1 decimal.", starter: `right = 17
