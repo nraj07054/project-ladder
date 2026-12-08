@@ -1218,7 +1218,7 @@ function grade(item, res, src) {
   const loopOk = !c.loop || (res.hasLoop && out.loopRows.every(r => r.ok) && (res.iters || []).length === c.loop.expect.length);
   out.ok = loopOk && out.main.ok;
   out.twistOk = out.ok && !!out.twist && out.twist.ok;
-  if (out.ok) { out.coach = "All checks passed."; return out; }
+  if (out.ok) { out.coach = "All checks passed."; if (out.twist && !out.twist.ok) out.twistCoach = coachFor(out.twist, null); return out; }
   if (c.loop && !res.hasLoop) { out.coach = "Use a loop for this one."; return out; }
   if (c.loop && out.firstWrong >= 0) {
     const r = out.loopRows[out.firstWrong], v = c.loop.var, L = c.loop.label;
@@ -1648,7 +1648,7 @@ function codeStage(el) {
       <div class="ed"><div class="gut" id="gut"></div><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code editor" placeholder="${st.task.capstone ? "# Start with your plan as comments…" : ""}">${esc(code)}</textarea></div></div>
       <div class="row"><button class="btn acc" type="button" id="run">▶ Run my code</button><button class="btn" type="button" id="hint">${hints >= 2 ? "Show answer (1 star)" : "Hint " + (hints + 1) + "/2 (−1 star)"}</button><button class="btn" type="button" id="resetc">Reset code</button></div>
       <div class="hints">${st.task.hints.slice(0, hints).map((h, i) => `<div class="msg">Hint ${i + 1}: ${esc(h)}</div>`).join("")}</div>
-      <details class="twist tw"${t.twist ? "" : ""}><summary><span class="lbl">BONUS TWIST · +20 XP</span> ${t.twist ? "✓ done" : ""}</summary>${esc(st.twist.text)}</details>
+      <details class="twist tw"><summary><span class="lbl">BONUS TWIST · +20 XP</span> ${t.twist ? "✓ done" : ""}</summary><p style="margin:8px 0">${esc(st.twist.text)}</p><p style="margin:0;color:var(--soft)">Add it to the same code, then press Run. One Run checks the task and the twist together.</p></details>
     </div>
     <div class="stack" id="res">
       ${loop ? scene().html(true) + `<div class="board"><div><small>${esc(st.check.loop.var.toUpperCase())}</small><b id="bv">0</b></div><div><small>TRIP</small><b id="bn">0/${st.check.loop.expect.length}</b></div><div><small>${esc(st.check.loop.label.toUpperCase())}</small><b id="bl">-</b></div><div><small>${board.target ? "TARGET" : "SHOULD END AT"}</small><b>${board.target || st.check.loop.expect[st.check.loop.expect.length - 1]}</b></div></div>` : ""}
@@ -1688,9 +1688,13 @@ async function runCode() {
   later(dur, () => {
     btn.disabled = false; btn.textContent = "▶ Run my code";
     const cls = g.ok ? "ok" : g.error ? "bad" : "warn";
-    const extra = g.ok ? (g.twistOk ? " Bonus twist done too: +20 XP!" : " Want 20 more XP? Try the bonus twist and run again.") : "";
-    $("coach").innerHTML = `<div class="msg ${cls}">${g.ok ? "Brilliant! " : ""}${esc(g.coach)}${esc(extra)}</div>`;
-    if (g.ok) finish(g);
+    const t = tst(cur), twDone = g.twistOk || t.twist;
+    const extra = g.ok && g.twistOk ? " Bonus twist done too: +20 XP!" : "";
+    let twistMsg = "";
+    if (g.ok && !twDone) twistMsg = `<div class="msg warn" style="margin-top:8px"><b style="font-weight:500">Bonus twist not done yet:</b> ${esc(g.twistCoach || "")} Add it to your code above and press Run again.</div>`;
+    $("coach").innerHTML = `<div class="msg ${cls}">${g.ok ? "Brilliant! " : ""}${esc(g.coach)}${esc(extra)}</div>${twistMsg}${g.ok && !twDone ? '<div class="row" style="margin-top:10px"><button class="btn dark" type="button" id="toWin">Skip the twist: collect my stars →</button></div>' : ""}`;
+    if (g.ok && !twDone) { const tw = document.querySelector("details.twist"); if (tw) tw.open = true; }
+    if (g.ok) finish(g, !twDone);
   });
 }
 function replayFx(st, r, i) {
@@ -1742,7 +1746,7 @@ function replayChecks(g) {
   rows.forEach((r, i) => later(300 + i * 400, () => draw(i + 1)));
   return 300 + rows.length * 400 + 200;
 }
-function finish(g) {
+function finish(g, stay) {
   const s = sk(cur), t = tst(cur);
   const got = t.answer ? 1 : 3 - (t.hints || 0);
   const prevAward = s.award || 0, award = 20 + got * 10;
@@ -1751,7 +1755,9 @@ function finish(g) {
   if (g.twistOk && !t.twist) { t.twist = true; gain += 20; }
   s.lastGain = gain; s.lastStars = got;
   addXp(gain); bumpStreak(); save();
-  later(1400, () => { if (stage === "code" && VIEW === "lesson") { stage = "win"; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); } });
+  const toWin = () => { if (stage === "code" && VIEW === "lesson") { clearT(); stage = "win"; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+  if (stay) { const b = $("toWin"); if (b) b.onclick = toWin; renderHead(); return; }
+  later(1400, toWin);
 }
 
 /* ---------- 04 WIN ---------- */
