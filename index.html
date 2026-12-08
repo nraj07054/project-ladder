@@ -71,7 +71,7 @@ button{cursor:pointer}
 .th.on{border:2px solid var(--ink);box-shadow:0 0 0 4px var(--acc)}
 .th .pv{flex:0 0 140px;position:relative;overflow:hidden}
 .th .pv .scene{height:100%!important;border:0}
-.th .pv .qz .qc,.th .pv .qz .lights,.th .pv .qz .sc{display:none}.th .pv .qz .op{top:50%;bottom:auto;transform:translateY(-50%);left:12%;right:12%;gap:5px}.th .pv .qz .op i{padding:4px 0;font-size:11px}
+.th .pv .qz .qc,.th .pv .qz .lights,.th .pv .qz .sc{display:none}.th .pv .qz .op{top:50%;bottom:auto;transform:translateY(-50%);left:12%;right:12%;gap:5px}.th .pv .qz .op i{padding:5px 0;font-size:0;text-align:center}.th .pv .qz .op i b{font-size:11px;margin:0}
 .th .tx{padding:12px 14px;display:flex;flex-direction:column;justify-content:center}.th .tx b{display:block;font-weight:500;font-size:16px}.th .tx span{display:block;font-size:13px;color:var(--soft);margin-top:2px}
 .th .sel{font-size:12px;margin-top:8px;display:inline-block;align-self:flex-start;padding:3px 8px;background:var(--chip)}
 .pickh{margin:28px 0 0;font-size:12px}
@@ -228,7 +228,10 @@ details.tw summary{cursor:pointer;min-height:28px}
 .qz .qc{position:absolute;left:12%;right:12%;top:26%;min-height:56px;background:#fffbe8;color:#141414;padding:10px 14px;font-size:14px;font-weight:500;text-align:center;display:grid;place-items:center;border:3px solid #f0b44c}
 .qz .qc.flip{animation:flip .5s}@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 .qz .op{position:absolute;left:12%;right:12%;bottom:14%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.qz .op i{font-style:normal;background:#4a3fb0;border:2px solid #6e64d8;padding:6px;text-align:center;font-weight:700;font-size:13px;transition:background .3s}
+.qz .op i{font-style:normal;background:#4a3fb0;border:2px solid #6e64d8;padding:6px 8px;text-align:left;font-size:13px;transition:background .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qz .op i b{color:#f0b44c;margin-right:4px}.qz .op[hidden]{display:none}
+.qz .shout{top:14px;font-size:15px;padding:4px 12px}
+.qz .qc.good{border-color:#7be08f;background:#e3f4e8}.qz .qc.bad{border-color:#f08a7b;background:#fbe3df}
+.qz .hearts{position:absolute;top:22px;left:12px;display:flex;gap:6px}.qz .hearts[hidden]{display:none}.qz .hearts i{width:16px;height:14px;background:#e0475a;clip-path:polygon(0 25%,25% 0,50% 20%,75% 0,100% 25%,100% 50%,50% 100%,0 50%);transition:opacity .4s,transform .4s}.qz .hearts i.gone{opacity:.15;transform:scale(.7)}
 .qz .op i.ok{background:#2f8f4e;border-color:#7be08f}.qz .op i.no{background:#a3261c;border-color:#f08a7b}
 .qz svg.host{position:absolute;left:10px;bottom:10px}
 .scene.small .qz-x{display:none}
@@ -858,9 +861,9 @@ quiz: { name: "Quiz Game", blurb: "Build a quiz show with scores and lives.", sc
   steps: [
   { title: "Your first points", story: "Welcome to the quiz show! You got the first question right. The scoreboard needs to remember the score.",
     watch: { code: ["score = 10", "print(score)", "score = 20", "print(score)"], frames: () => [
-      F(0, { score: 10 }, { ans: { pick: "B", ok: true }, pts: 10, changed: "score", note: "score = 10 makes a box called score and puts 10 inside." }),
+      F(0, { score: 10 }, { q: "Capital of India?", opts: ["Delhi", "Mumbai", "Kolkata", "Chennai"], ans: { pick: "Delhi", ok: true }, pts: 10, changed: "score", note: "score = 10 makes a box called score and puts 10 inside." }),
       F(1, { score: 10 }, { out: "10", note: "print(score) shows what's in the box." }),
-      F(2, { score: 20 }, { ans: { pick: "D", ok: true }, pts: 20, changed: "score", note: "Another right answer. score = 20 replaces the 10." }),
+      F(2, { score: 20 }, { q: "What is 7 x 8?", opts: ["54", "56", "63", "64"], ans: { pick: "56", ok: true }, pts: 20, changed: "score", note: "Another right answer. score = 20 replaces the 10." }),
       F(3, { score: 20 }, { out: "20", note: "A variable always holds its latest value." })] },
     predict: Q("score = 10, then score = score + 5. What does print(score) show?", ["10", "15", "105"], 1, "score + 5 takes the 10 and adds 5, so the box now holds 15."),
     plan: ["Make player hold \"Priya\"", "Make score hold 30", "Print player", "Print score"],
@@ -945,10 +948,12 @@ print("Well done, " + player)
     twist: { text: "Add this line at the end and fix it: print(\"Per question: \" + points / right). It should print Per question: 10.0.", check: { output: ["Per question: 10.0"] }, solution: "\nprint(\"Per question: \" + str(points / right))\n" } },
   { title: "Right or wrong?", story: "The quiz has to check each answer and react: points for right, a groan for wrong.",
     watch: { code: ["answer = \"Delhi\"", "if answer == \"Delhi\":", "    print(\"Correct!\")", "else:", "    print(\"Wrong!\")"], frames: () => [
-      F(0, { answer: "Delhi" }, { q: "Capital of India?", typed: "Delhi", changed: "answer" }),
+      F(0, { answer: "Delhi" }, { q: "Capital of India?", opts: ["Delhi", "Mumbai", "Kolkata", "Chennai"], typed: "Delhi", changed: "answer" }),
       F(1, { answer: "Delhi" }, { note: "Is answer == \"Delhi\"? True, so the if block runs." }),
-      F(2, { answer: "Delhi" }, { out: "Correct!", ans: { pick: "A", ok: true } }),
-      F(-1, { answer: "Delhi" }, { note: "If they'd typed Mumbai, the condition would be False and only else would run." })] },
+      F(2, { answer: "Delhi" }, { out: "Correct!", ans: { pick: "Delhi", ok: true } }),
+      F(0, { answer: "Mumbai" }, { q: "Capital of India?", opts: ["Delhi", "Mumbai", "Kolkata", "Chennai"], typed: "Mumbai", changed: "answer", note: "Now imagine the player typed Mumbai instead." }),
+      F(1, { answer: "Mumbai" }, { note: "Is answer == \"Delhi\"? False, so Python skips the if block and runs else." }),
+      F(4, { answer: "Mumbai" }, { out: "Wrong!", ans: { pick: "Mumbai", right: "Delhi", ok: false }, note: "Same code, different input, different path. That's what if / else does." })] },
     predict: Q("answer = \"delhi\". Is answer == \"Delhi\" True?", ["True", "False"], 1, "Capitals matter! \"delhi\" and \"Delhi\" are different strings."),
     plan: ["Ask the question with input()", "Check if the answer is \"Paris\"", "If yes: add 10 to score, print Correct!", "Otherwise: print Wrong! It was Paris"],
     task: { text: "Ask \"Capital of France?\". If the answer is Paris, add 10 to score and print Correct!. Otherwise print \"Wrong! It was Paris\". The checker tries Paris and London.", inputs: ["Paris"], starter: `score = 0
@@ -1005,7 +1010,7 @@ count = len(answers)
   { title: "Add up the round", story: "The round is over. Each question gave 10 or 0 points. Add them up for the final score.",
     watch: { code: ["points = [10, 0, 10, 10]", "for p in points:", "    print(p)"], frames: () => {
       const P = [10, 0, 10, 10], fr = [F(0, { points: P }, { note: "Points from each question, in a list." })];
-      P.forEach((p, i) => { fr.push(F(1, { points: P, p }, { hl: { points: i }, ans: { pick: "ABCD"[i], ok: p > 0 }, changed: "p", note: "Trip " + (i + 1) + ": the loop puts the next item in p." })); fr.push(F(2, { points: P, p }, { hl: { points: i }, out: String(p) })); });
+      P.forEach((p, i) => { fr.push(F(1, { points: P, p }, { hl: { points: i }, res: { n: i + 1, ok: p > 0, pts: p }, changed: "p", note: "Trip " + (i + 1) + ": the loop puts the next item in p." })); fr.push(F(2, { points: P, p }, { hl: { points: i }, out: String(p) })); });
       fr.push(F(-1, { points: P, p: 10 }, { note: "The loop visited every question. Nothing added them up yet: that's your job." }));
       return fr; } },
     predict: Q("points = [10, 0, 10]. If a loop adds each one to total, what is total at the end?", ["10", "20", "30"], 1, "10 + 0 + 10 = 20."),
@@ -1028,10 +1033,10 @@ print(total)
     board: { target: 40 } },
   { title: "Keep asking until it's right", story: "The bonus question keeps coming back until the player gets it. You can't know how many tries in advance.",
     watch: { code: ["lives = 3", "while lives > 0:", "    print(\"Lives:\", lives)", "    lives = lives - 1", "print(\"Game over\")"], frames: () => {
-      const fr = [F(0, { lives: 3 }, { changed: "lives" })];
-      [3, 2, 1].forEach(l => { fr.push(F(1, { lives: l }, { note: "lives > 0? " + l + " > 0 is True, so go inside." })); fr.push(F(2, { lives: l }, { out: "Lives: " + l })); fr.push(F(3, { lives: l - 1 }, { ans: { pick: "C", ok: false }, changed: "lives" })); });
+      const fr = [F(0, { lives: 3 }, { lives: 3, q: "Bonus round · 3 lives", changed: "lives" })];
+      [3, 2, 1].forEach(l => { fr.push(F(1, { lives: l }, { note: "lives > 0? " + l + " > 0 is True, so go inside." })); fr.push(F(2, { lives: l }, { out: "Lives: " + l })); fr.push(F(3, { lives: l - 1 }, { lives: l - 1, shout: "-1 LIFE", changed: "lives" })); });
       fr.push(F(1, { lives: 0 }, { note: "0 > 0 is False. The loop stops." }));
-      fr.push(F(4, { lives: 0 }, { out: "Game over", shout: "GAME OVER" }));
+      fr.push(F(4, { lives: 0 }, { out: "Game over", shout: "GAME OVER", q: "Game over" }));
       return fr; } },
     predict: Q("runs = 0. while runs < 10: runs = runs + 4. What is runs at the end?", ["10", "12", "8"], 1, "0 → 4 → 8 → 12, then 12 < 10 is False."),
     plan: ["Start answer as empty and tries at 0", "Repeat while answer is not \"15\"", "Inside: ask again and add 1 to tries", "After the loop, print the tries"],
@@ -1050,13 +1055,13 @@ print("Got it in", tries, "tries")
 `, hints: ["while answer != \"15\": (!= means \"is not equal\").", "Inside: answer = input(...) and tries = tries + 1."] },
     check: { inputs: ["14", "16", "15"], loop: { var: "tries", label: "answer", expect: [1, 2, 3] }, main: { vars: [{ name: "tries", expect: 3 }] }, mustUse: [{ re: "\\bwhile\\b", msg: "Use a while loop." }] },
     twist: { text: "Stop after 5 tries even if they never get it, using and.", check: { main: { cases: [{ inputs: ["1", "1", "1", "1", "1", "1", "1"], vars: [{ name: "tries", expect: 5 }] }] } }, solution: null },
-    board: { target: 3 }, replay: (label) => ({ q: "What is 7 + 8?", typed: String(label), ans: { pick: "B", ok: label === "15" } }) },
+    board: { target: 3 }, replay: (label) => ({ q: "What is 7 + 8?", typed: String(label), res: { ok: label === "15", text: label === "15" ? "15 · CORRECT!" : String(label) + " · TRY AGAIN" } }) },
   { title: "The answer-checker machine", story: "Every question needs the same check. Build it once as a function and reuse it.",
     watch: { code: ["def points_for(answer, right):", "    if answer == right:", "        return 10", "    return 0", "", "print(points_for(\"Delhi\", \"Delhi\"))"], frames: () => [
       F(0, { points_for: "<function>" }, { changed: "points_for", note: "def builds a machine. Nothing runs yet." }),
       F(5, { points_for: "<function>", "answer (inside)": "Delhi", "right (inside)": "Delhi" }, { changed: "answer (inside)", note: "Calling it: \"Delhi\" goes into answer, \"Delhi\" into right." }),
       F(1, { points_for: "<function>", "answer (inside)": "Delhi", "right (inside)": "Delhi" }, { note: "They're equal..." }),
-      F(2, { points_for: "<function>" }, { ans: { pick: "A", ok: true }, pts: 10, note: "...so return 10 sends 10 back out." }),
+      F(2, { points_for: "<function>" }, { res: { ok: true, text: "MATCH · return 10" }, pts: 10, note: "...so return 10 sends 10 back out." }),
       F(5, { points_for: "<function>" }, { out: "10" })] },
     predict: Q("def add_one(x): return x + 1. What is add_one(5)?", ["5", "6", "x + 1"], 1, "5 goes in as x, and 5 + 1 comes back out."),
     plan: ["Define check(answer, right)", "Compare them in lower case", "return 10 if they match", "Otherwise return 0"],
@@ -1090,8 +1095,8 @@ print(q, num)
   { title: "Build the full quiz game", story: "Final challenge, from an empty file: a real quiz game that asks, checks, scores and reports. Everything from Level 1 in one program.",
     watch: { code: ["# 1. play(questions, answers)", "# 2. loop through each question", "# 3. ask, check, add points", "# 4. return the score"], frames: () => [
       F(0, {}, { note: "Start a blank file by writing your plan as comments." }),
-      F(1, {}, { q: "Capital of India?", note: "Then turn one comment into code, run it, check it." }),
-      F(2, {}, { ans: { pick: "A", ok: true }, note: "Then the next piece. Small steps beat writing it all at once." }),
+      F(1, {}, { q: "Capital of India?", opts: ["Delhi", "Mumbai", "Kolkata", "Chennai"], note: "Then turn one comment into code, run it, check it." }),
+      F(2, {}, { typed: "delhi", ans: { pick: "Delhi", ok: true }, pts: 10, note: "Then the next piece. Small steps beat writing it all at once." }),
       F(3, {}, { shout: "YOUR TURN", note: "You know everything you need." })] },
     predict: Q("You're stuck on a blank file. What's the best first move?", ["Write all the code at once", "Write the plan as comments", "Copy code from somewhere"], 1, "Plan first. Each comment becomes a small piece of code."),
     plan: ["Define play(questions, answers) and start score at 0", "Loop through the questions with their index", "Ask with input(), compare ignoring capitals", "Add 10 and print Correct!, or print Wrong!, then return score"],
@@ -1348,24 +1353,37 @@ const SCENES = {
     }
   },
   quiz: {
-    html(small) {
+    html(small, demo) {
       return `<div class="scene qz${small ? " small" : ""}" aria-hidden="true"><div class="lights">${"<i></i>".repeat(12)}</div>
       <div class="sc">SCORE<b class="pts">0</b></div>
+      <div class="hearts" hidden></div>
       <div class="qc"><span class="qt">Get ready for the first question…</span></div>
-      <div class="op"><i data-o="A">A</i><i data-o="B">B</i><i data-o="C">C</i><i data-o="D">D</i></div>
+      <div class="op"${demo ? "" : " hidden"}>${(demo ? ["Delhi", "Mumbai", "Kolkata", "Chennai"] : ["", "", "", ""]).map((o, i) => `<i data-v="${o}"><b>${"ABCD"[i]}</b> ${o}</i>`).join("")}</div>
       <svg class="host qz-x" width="27" height="42" viewBox="0 0 9 14"><rect x="3" width="3" height="3" fill="#f1c9a5"/><rect x="3" y="0" width="3" height="1" fill="#3a2a1a"/><rect x="2" y="3" width="5" height="6" fill="#e0692b"/><rect x="4" y="3" width="1" height="4" fill="#fff"/><rect x="2" y="9" width="2" height="5" fill="#141414"/><rect x="5" y="9" width="2" height="5" fill="#141414"/><rect x="7" y="3" width="2" height="1" fill="#f1c9a5"/></svg></div>`;
     },
     play(root, fx, speed) {
       common(root, fx);
       const sc = root.querySelector(".scene"); if (!sc) return;
-      if (fx.q != null) { const c = sc.querySelector(".qc"); c.querySelector(".qt").textContent = fx.q; c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); sc.querySelectorAll(".op i").forEach(t => t.className = ""); }
-      if (fx.dice != null) { const c = sc.querySelector(".qc"); c.querySelector(".qt").textContent = "Picked by chance: " + fx.dice; c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); }
+      const k = speed || 1, card = sc.querySelector(".qc"), op = sc.querySelector(".op");
+      const setCard = (text, cls) => { card.querySelector(".qt").textContent = text; card.className = "qc" + (cls ? " " + cls : ""); void card.offsetWidth; card.classList.add("flip"); };
+      if (fx.q != null) {
+        setCard(fx.q);
+        if (fx.opts) { op.hidden = false; op.innerHTML = fx.opts.map((o, i) => `<i data-v="${esc(o)}"><b>${"ABCD"[i]}</b> ${esc(o)}</i>`).join(""); }
+        else op.hidden = true;
+      }
+      if (fx.lives != null) { const h = sc.querySelector(".hearts"); h.hidden = false; h.innerHTML = Array.from({ length: 3 }, (_, i) => `<i class="${i < fx.lives ? "" : "gone"}"></i>`).join(""); }
+      if (fx.dice != null) { op.hidden = true; setCard("Picked by chance: " + fx.dice); }
       if (fx.ans) {
-        const tiles = sc.querySelectorAll(".op i"); tiles.forEach(t => t.className = "");
-        const t = sc.querySelector(`.op i[data-o="${fx.ans.pick}"]`); if (t) later(250 / (speed || 1), () => t.className = fx.ans.ok ? "ok" : "no");
-        shout(root, fx.shout || (fx.ans.ok ? "CORRECT!" : "WRONG!"), 600 / (speed || 1));
+        const tile = v => [...op.querySelectorAll("i")].find(t => t.dataset.v === v);
+        op.querySelectorAll("i").forEach(t => t.className = "");
+        later(250 / k, () => { const t = tile(fx.ans.pick); if (t) t.className = fx.ans.ok ? "ok" : "no"; if (!fx.ans.ok && fx.ans.right) { const r = tile(fx.ans.right); if (r) r.className = "ok"; } });
+        shout(root, fx.shout || (fx.ans.ok ? "CORRECT!" : "WRONG!"), 600 / k);
+      } else if (fx.res) {
+        op.hidden = true;
+        setCard(fx.res.text || ("Question " + fx.res.n + " · " + (fx.res.ok ? "right" : "wrong") + " · +" + fx.res.pts), fx.res.ok ? "good" : "bad");
+        if (fx.shout) shout(root, fx.shout, 300 / k);
       } else if (fx.shout) shout(root, fx.shout, 100);
-      if (fx.pts != null) { const p = sc.querySelector(".pts"); later(500 / (speed || 1), () => { p.textContent = fx.pts; p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump"); }); }
+      if (fx.pts != null) { const p = sc.querySelector(".pts"); later(500 / k, () => { p.textContent = fx.pts; p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump"); }); }
     }
   }
 };
@@ -1388,7 +1406,7 @@ function renderStats() {
 const stars = n => n ? "★★★".slice(0, n) + "☆☆☆".slice(0, 3 - n) : "";
 function renderThemes() {
   $("themes").innerHTML = Object.entries(THEMES).map(([k, t]) => `<button type="button" class="th${prog.theme === k ? " on" : ""}" data-theme-pick="${k}" aria-pressed="${prog.theme === k}">
-    <div class="pv">${SCENES[t.scene].html(true)}</div>
+    <div class="pv">${SCENES[t.scene].html(true, true)}</div>
     <div class="tx"><b>${esc(t.name)}</b><span>${esc(t.blurb)}</span><span class="sel">${prog.theme === k ? "Your story ✓" : "Pick this story"}</span></div></button>`).join("");
 }
 function renderLadder() {
@@ -1726,7 +1744,8 @@ async function runCode() {
 function replayFx(st, r, i) {
   if (st.replay) return st.replay(r.label);
   if (TH().scene === "cricket") { const k = r.label === "W" ? "W" : typeof r.label === "number" ? r.label : 1; return { ball: k }; }
-  return { q: "Question " + (i + 1), ans: { pick: "ABCD"[i % 4], ok: typeof r.label === "number" ? r.label > 0 : true }, pts: r.yours };
+  const ok = typeof r.label === "number" ? r.label > 0 : true;
+  return { res: { n: i + 1, ok, pts: r.label }, pts: r.yours };
 }
 function replayLoop(st, g) {
   const el = $("res"), L = st.check.loop, rows = g.loopRows;
