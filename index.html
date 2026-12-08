@@ -612,7 +612,8 @@ overs = 20
 run_rate = round(runs / overs, 2)
 print(run_rate)
 `, hints: ["Runs per over means runs divided by overs.", "run_rate = round(runs / overs, 2)"] },
-    check: { main: { vars: [{ name: "run_rate", expect: 8.35 }] } },
+    check: { main: { vars: [{ name: "run_rate", expect: 8.35 }] }, mustUse: [{ re: "round\\(", msg: "The task asks for 2 decimal places: wrap your sum in round(..., 2)." }] },
+    diagnose: (bad) => typeof bad.yours === "number" && Math.abs(bad.yours - 0.12) < 0.01 ? "You divided overs by runs. It's runs divided by overs." : "",
     twist: { text: "Australia need 190 in 20 overs. Make required_rate hold 190 / 20, rounded to 2 decimals.", check: { main: { vars: [{ name: "required_rate", expect: 9.5 }] } }, solution: "\nrequired_rate = round(190 / 20, 2)\n" } },
   { title: "Build the batter's name card", story: "The big screen shows the batter's name and score. Build that text from separate pieces.",
     watch: { code: ["name = \"virat kohli\"", "card = name.upper()", "print(card)", "print(f\"{card} - 82*\")"], frames: () => [
@@ -896,7 +897,8 @@ total = 20
 percent = round(right / total * 100, 1)
 print(percent)
 `, hints: ["A percentage is right / total × 100.", "percent = round(right / total * 100, 1)"] },
-    check: { main: { vars: [{ name: "percent", expect: 85.0 }] } },
+    check: { main: { vars: [{ name: "percent", expect: 85.0 }] }, mustUse: [{ re: "round\\(", msg: "The task asks for 1 decimal place: wrap your sum in round(..., 1)." }] },
+    diagnose: (bad) => typeof bad.yours === "number" && bad.yours < 1 ? "That's a fraction of 1. Multiply by 100 to turn it into a percentage." : "",
     twist: { text: "Make wrong hold how many she got wrong.", check: { main: { vars: [{ name: "wrong", expect: 3 }] } }, solution: "\nwrong = total - right\n" } },
   { title: "Show the question", story: "The quiz screen shows the question number and text in capitals. Build that text.",
     watch: { code: ["q = \"what is the capital of india?\"", "print(q.capitalize())", "print(f\"Q1: {q.upper()}\")"], frames: () => [
@@ -1183,7 +1185,7 @@ function gradeSet(spec, got, stdout, src) {
 function coachFor(g, diagnose) {
   const bu = g.uses.find(x => !x.ok); if (bu) return bu.msg;
   const bv = g.vars.find(x => !x.ok);
-  if (bv) return bv.yours === MISSING ? "You haven't made a variable called " + bv.name + " yet. Names must match exactly." : bv.name + " should be " + pyRepr(bv.expect) + ", but yours is " + pyRepr(bv.yours) + ".";
+  if (bv) return bv.yours === MISSING ? "You haven't made a variable called " + bv.name + " yet. Names must match exactly." : bv.name + " should be " + pyRepr(bv.expect) + ", but yours is " + pyRepr(bv.yours) + ". " + (diagnose ? diagnose(bv) : "");
   const bt = g.tests.find(x => !x.ok);
   if (bt) {
     const tip = diagnose ? diagnose(bt) : "";
